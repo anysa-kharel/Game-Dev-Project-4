@@ -213,7 +213,7 @@ namespace StormSurvival
             renderer.SetPropertyBlock(flameTint);
         }
 
-        private void OnJump() { game.Needs.Stamina = Mathf.Max(0, game.Needs.Stamina - 16f); }
+        private void OnJump() { game.Needs.Stamina = SurvivalState.Clamp(game.Needs.Stamina - SurvivalState.JumpCost); }
         public void SetInput(bool active)
         {
             if (!active && Usage != null) { Usage.ReleaseGrab(); Usage.CancelInteraction(); }
@@ -229,9 +229,8 @@ namespace StormSurvival
             if (state.Stamina < 1f) exhausted = true;
             if (state.Stamina > 30f) exhausted = false;
             Controller.AllowRunning = !exhausted && !Crouched;
-            Controller.AllowJumping = state.Stamina >= 16f && !Crouched;
+            Controller.AllowJumping = state.Stamina >= SurvivalState.JumpCost && !Crouched;
             Controller.ConfigureSensitivity(game.sensitivity * 20f);
-            state.Stamina = SurvivalState.Clamp(state.Stamina + Time.deltaTime * (Controller.IsRunning ? -18f : 15f));
             Vector3 feet = transform.position + Vector3.up * (originalCenter.y - originalHeight * 0.5f);
             bool crouch = Input.GetKey(KeyCode.C) || Input.GetKey(KeyCode.LeftControl) || Input.GetKey(KeyCode.RightControl);
             if (!crouch && Crouched)

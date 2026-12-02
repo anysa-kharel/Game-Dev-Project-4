@@ -13,12 +13,12 @@ Editor runtime status: **not run in this environment**. Record results locally.
 
 - Begin with Enter or button. Mouse look, sprint stamina, jump stamina, crouch and stand-up clearance work.
 - 1 equips the original pickaxe and plays PunchPick; three hits collect wood/stone. Interaction ray does not hit the player's own hands.
-- Insufficient materials consume nothing. With 3 wood + 2 stone, Hold E builds fire. Warmth rises and wetness falls.
+- Insufficient materials consume nothing. With 3 wood + 2 stone, Hold E builds fire. Warmth rises at the fire. A fed and hydrated player can recover health after warming up.
 - Tab pauses. Craft torch for 2 wood + 1 cloth, return, light it at fire, select 3. Torch flames/light match fuel. Select 1 and confirm stowed torch conserves fuel.
-- Eat and drink with E. Meter effects occur once; water remains beside its supply station.
+- Eat and drink with E. Confirm that each ration or drink changes the correct meters and consumes a serving. Look for additional rations and small ponds on the logging trail, exposed ridge, and in the relay woods.
 - Select 2; E at barrel fills cup; R at lantern consumes one cup unit and refills it.
-- Jump the training branch and crouch through the stone crawlspace. Check head clearance when releasing crouch inside. Approach the optional sled, hold right mouse and step toward the trail, then collect the bundle with E. Verify the bundle pays out once.
-- Mine river rubble: gain stone, see bridge appear. Jump bridge branch. Fall intentionally: shore recovery, wetness and health cost.
+- Jump the training branch and crouch through the stone crawlspace. Check head clearance when releasing crouch inside.
+- Mine river rubble: gain stone, see bridge appear. Jump bridge branch. Fall intentionally: shore recovery with a warmth and health cost.
 - Rest at far-bank camp and retry after freezing. Checkpoint keeps materials and bridge; needs/recovery supplies restore.
 - Try both ridge routes. Verify the gust warning, sideways push, crouch reduction, and roofed shelter protection. Note whether first-time players see the fork and understand the tradeoff.
 - Refill the final generator with 2 + R and start it with E. Turn the powered spotlight until the clearing marked with three amber lamps signals back. Verify that the beam turns and the flash and sound confirm alignment.
@@ -32,9 +32,11 @@ Editor runtime status: **not run in this environment**. Record results locally.
 - Take the handle from the ranger shed, lower the service bridge, and cross the washout. Reset both breakers and use the relay. Retry between steps to confirm progression persists.
 - Verify that the summit beacon requires the relay. Time a full run from Begin Survival to rescue, including any exploration and retries.
 
+- Compare walking and sprinting several sections. Watch for low-vitals warnings. Let warmth, hunger, and thirst reach danger individually and check that each reduces health with the correct cause shown.
+
 ## Replay variation
 
-- Start two adventures. Check which sled, supply stash, spare fuel, and wolf locations changed. Verify that the early supplies and lookout fuel remain accessible.
+- Start two adventures. Check which supply stash, spare fuel, and wolf locations changed. Verify that the early supplies and lookout fuel remain accessible.
 - Retry from a checkpoint and confirm that optional supply locations and the weather pattern stay consistent. Look for the gust warning before the next push.
 - Follow the trail past the first wolf on the logging route, then look for separate wolves beyond the far-bank camp, on the upper ridge, on the ranger trail, and in the relay woods. Check that getting past one wolf leaves the later encounters available. Test the lunge warning, lethal bite, torch, and pickaxe. Confirm that retry returns all five wolves to their patrols.
 

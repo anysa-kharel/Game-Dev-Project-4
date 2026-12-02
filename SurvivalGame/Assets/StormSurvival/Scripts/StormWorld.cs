@@ -115,13 +115,16 @@ namespace StormSurvival
             RingFire(new Vector3(6, Height(238), 238), "Lookout camp");
             Shelter(new Vector3(-5, 0, 24), 8f, 8f);
             Shelter(new Vector3(-5, 0, 153), 9f, 10f);
-            StormRidgeRoute.Build(this, root, shelters.Add, PlaceTemplateSupplies);
+            StormRidgeRoute.Build(this, root, shelters.Add, PlaceTrailSupplies);
             Shelter(new Vector3(6, Height(238), 238), 8f, 7f);
-            PlaceTemplateSupplies(new Vector3(-2,0,19));
-            PlaceTemplateSupplies(runLayout.StashFoodSite, runLayout.StashWaterSite);
+            PlaceTrailSupplies(new Vector3(-2,0,19));
+            PlaceTrailSupplies(runLayout.StashFoodSite, runLayout.StashWaterSite);
             Marker(runLayout.StashMarkerSite);
-            PlaceTemplateSupplies(new Vector3(5,0,153));
-            PlaceTemplateSupplies(new Vector3(5,Height(239),239));
+            PlaceTrailSupplies(new Vector3(5,0,153));
+            PlaceTrailSupplies(new Vector3(5,Height(239),239));
+            PlaceTrailSupplies(Ground(3.9f, 83.8f), Ground(3.9f, 88.6f));
+            PlaceTrailSupplies(Ground(4.5f, 210.8f), Ground(5.65f, 211.55f));
+            PlaceTrailSupplies(Ground(-3.9f, 369.8f), Ground(-5.3f, 369.8f));
             PlaceMine(new Vector3(-4,0,16), false);
             PlaceMine(new Vector3(2,0,124), true);
             PlaceMine(new Vector3(7,0,161), false);
@@ -430,7 +433,6 @@ namespace StormSurvival
             var crate = Shape("Cloth supply box",PrimitiveType.Cube,root,new Vector3(-7,.5f,89),new Vector3(1.2f,1,.8f),Wood);
             var cache = crate.AddComponent<StormInteractable>(); cache.kind = StormInteractable.Kind.Cache; cache.label = "Logging supplies";
             Marker(new Vector3(-7,0,88));
-            StormSupplySled.Build(game, this, root, runLayout.SledSite, isPreview);
         }
 
         private void PlaceSpareFuel()
@@ -460,21 +462,42 @@ namespace StormSurvival
             }
             return obj;
         }
-        private void PlaceTemplateSupplies(Vector3 p)
+        private void PlaceTrailSupplies(Vector3 p)
         {
-            PlaceTemplateSupplies(p, p + Vector3.right * 2f);
+            PlaceTrailSupplies(p, p + Vector3.right * 2f);
         }
 
-        private void PlaceTemplateSupplies(Vector3 foodPosition, Vector3 waterPosition)
+        private void PlaceTrailSupplies(Vector3 foodPosition, Vector3 waterPosition)
         {
-            PlaceTemplate(game.foodTemplate, foodPosition, .42f, Quaternion.identity);
-            var water = PlaceTemplate(game.waterTemplate, waterPosition, .12f, Quaternion.identity);
-            if (water != null)
+            var food = PlaceTemplate(game.foodTemplate, foodPosition, .42f, Quaternion.identity);
+            if (food != null && food.TryGetComponent<Eatable>(out var ration))
             {
-                var source = water.GetComponentInChildren<WaterDrinkable>();
-                if (source != null) { source.KeepPlacedHeight = true; source.refillAble = true; source.WaterAmount = 8; }
+                ration.SaturationAmount = 320f;
+                ration.WaterAmount = 65f;
+            }
+
+            var pond = PlaceTemplate(game.waterTemplate, waterPosition, .12f, Quaternion.identity);
+            if (pond == null) return;
+
+            pond.name = "Trail water pond";
+            if (pond.TryGetComponent<WaterDrinkable>(out var source))
+            {
+                source.KeepPlacedHeight = true;
+                source.refillAble = false;
+                source.WaterAmount = 3;
+            }
+
+            // Use the rendered footprint so the old template hitbox does not block the trail.
+            if (pond.TryGetComponent<BoxCollider>(out var collider) &&
+                pond.TryGetComponent<MeshFilter>(out var filter) && filter.sharedMesh != null)
+            {
+                var bounds = filter.sharedMesh.bounds;
+                collider.center = bounds.center;
+                collider.size = bounds.size;
             }
         }
+
+        private static Vector3 Ground(float x, float z) => new Vector3(x, Height(z), z);
         private Mineable PlaceMine(Vector3 p, bool bridgeObstacle, bool addMarker = true)
         {
             var obj = PlaceTemplate(game.miningRockTemplate,p,bridgeObstacle?1.5f:1.1f,Quaternion.identity);
@@ -555,9 +578,9 @@ namespace StormSurvival
             Shelter(rangerCamp, 7.5f, 7f);
             Shelter(relayCamp, 8f, 8f);
             Shelter(summitCamp, 8f, 7f);
-            PlaceTemplateSupplies(new Vector3(3.5f, Height(268.8f), 268.8f));
-            PlaceTemplateSupplies(new Vector3(-7.5f, Height(332.8f), 332.8f));
-            PlaceTemplateSupplies(new Vector3(5.5f, Height(428.8f), 428.8f));
+            PlaceTrailSupplies(new Vector3(3.5f, Height(268.8f), 268.8f));
+            PlaceTrailSupplies(new Vector3(-7.5f, Height(332.8f), 332.8f));
+            PlaceTrailSupplies(new Vector3(5.5f, Height(428.8f), 428.8f));
             foreach (var position in new[] { new Vector3(-4.8f,0,268f), new Vector3(5.2f,0,299f),
                 new Vector3(-9f,0,333.8f), new Vector3(9f,0,377f), new Vector3(-5.2f,0,418f),
                 new Vector3(4.6f,0,430f), new Vector3(-5.5f,0,444f), new Vector3(5.4f,0,449f) })

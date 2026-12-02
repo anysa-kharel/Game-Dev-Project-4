@@ -103,7 +103,7 @@ namespace StormSurvival
                         else game.Toast("Need 1 wood to add fuel.");
                     }
                     else
-                    { s.Warmth = Mathf.Max(s.Warmth, 85f); s.Wetness = Mathf.Max(0, s.Wetness - 50); game.SetCheckpoint(this); }
+                    { game.SetCheckpoint(this); }
                     break;
                 case Kind.Beacon:
                     if (!s.BridgeBuilt) { game.Toast("Reach the lookout by opening the river crossing first."); break; }

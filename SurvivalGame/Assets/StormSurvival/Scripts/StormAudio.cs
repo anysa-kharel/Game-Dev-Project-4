@@ -20,7 +20,6 @@ namespace StormSurvival
             Add("water",.75f,120,.85f,.6f);Add("fire",.65f,150,.8f,.4f);
             Add("craft",.55f,480,.15f,.5f);Add("checkpoint",.7f,650,.01f,.5f);
             Add("thunder",2f,40,.5f,.7f);Add("failure",1f,65,.2f,.6f);Add("success",2f,440,.01f,.65f);
-            Add("sled release", .48f, 135f, .82f, .72f);
             Add("spotlight turn", .38f, 185f, .46f, .55f);
             Add("gate lift", 2.2f, 52f, .65f, .68f);
             Add("signal reply", 1.15f, 705f, .06f, .62f);

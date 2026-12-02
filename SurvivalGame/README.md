@@ -27,19 +27,19 @@ Gather wood and mine stone. Prepare a campfire and torch, clear the river crossi
 | Hold E | Campfire, supply crate, beacon |
 | E | Eat, drink, collect supplies or fuel, use trail equipment, turn the rescue spotlight |
 | R with fuel cup | Refill generator or lantern |
-| Right mouse | Hold a movable prop or grab the optional supply sled. Step toward the trail to pull the sled free. |
+| Right mouse | Hold a movable prop |
 | Tab | Craft or rewrap torch; pauses play |
 | Esc | Pause / resume |
 
 ## Survival and progression
 
-- Campfire: **3 wood + 2 stone**. Burns for 150 seconds; 1 wood adds 90 seconds when fuel is low. A burning fire quickly warms and dries you. Resting there sets an in-session checkpoint.
+- Campfire: **3 wood + 2 stone**. Burns for 150 seconds; 1 wood adds 90 seconds when fuel is low. A burning fire warms you quickly and can restore health if you are warm, fed, and hydrated. Resting there sets an in-session checkpoint.
 - Torch: **2 wood + 1 cloth**. You start with one cloth. Craft with Tab, then hold E at a burning fire to light it. Rewrapping costs 1 wood. A held burning torch slows heat loss; stowing it conserves fuel.
 - Timber takes three pickaxe swings and gives four wood; it renews after 65 seconds. Amber-marked rocks give four stone. Mining the marked river rubble releases the bridge.
-- Food and water are the actual template supplies. Their hunger/thirst effects are shown in the HUD. Use the template fuel cup to take oil from barrels and refill the generator.
-- Shelter reduces exposure; fires restore warmth faster. Water immersion costs health and warmth and returns you to shore.
+- Eat rations and drink from small ponds with **E**. Each pond has three drinks. Extra supplies sit by the logging camp, on the exposed ridge, and in the relay woods. Use the fuel cup to take oil from barrels and refill the generator.
+- Sprinting spends stamina and uses food and water faster. Rain drains warmth. Warmth, hunger, or thirst below 20% begins to drain health, and the HUD identifies the cause. Shelter helps you warm up. Falling into a river costs health and warmth and returns you to shore.
 - The ridge splits into an exposed shortcut and a longer covered path with a food and water stop. Each adventure has different gust timing and strength. Rising wind and swaying trees warn of gusts, and crouching reduces their sideways push.
-- The sled, an optional food and water stash, and a spare fuel barrel move between marked sites when you start a new adventure. The sled gives two wood and up to 60 seconds of torch fuel, or one cloth if a wrap would go unused.
+- An optional food and water stash and a spare fuel barrel move between marked sites when you start a new adventure.
 - Five wolves patrol separate territories along the route. Two hunt beyond the counterweight gate on the ranger trail and in the relay woods. Each can chase an exposed player, and a landed bite ends the run. Watch for the growl and lunge warning. Keep your distance while crouched, face it with an equipped lit torch, or fend it off with the pickaxe.
 - The lookout gate opens when you deposit six stones at its counterweight scale. Press E at the tray with stone in your inventory. Marked rocks on both sides of the approach supply stone, and a checkpoint retry keeps your deposits.
 - Beyond the gate, find the handle at the ranger shed and use the service winch to lower the washout bridge. Reset both trail breakers in either order, then restore the rescue relay before heading up to the summit beacon.

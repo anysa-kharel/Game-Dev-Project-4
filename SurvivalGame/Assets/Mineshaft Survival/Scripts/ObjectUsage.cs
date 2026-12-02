@@ -69,7 +69,6 @@ public class ObjectUsage : MonoBehaviour
     public string CurrentPrompt { get; private set; }
     public float HoldProgress { get; private set; }
     private StormInteractable holding;
-    private StormSupplySled heldSled;
     private Component pendingHarvest;
     private float harvestContactAt;
     private float nextSwing;
@@ -89,18 +88,7 @@ public class ObjectUsage : MonoBehaviour
         HidePanels();
         CurrentPrompt = string.Empty;
 
-        bool grabHeld = Input.GetMouseButton(1);
-        if (!grabHeld) ReleaseGrab();
-        else if (heldSled != null)
-        {
-            if (heldSled.Pull(transform.position))
-            {
-                CurrentPrompt = heldSled.Prompt;
-                CancelHold();
-                return;
-            }
-            ReleaseGrab();
-        }
+        if (!Input.GetMouseButton(1)) ReleaseGrab();
 
         var view = PlayerCam.transform;
         var target = FindTarget(new Ray(view.position, view.forward), out var contact, out var directHit);
@@ -117,19 +105,6 @@ public class ObjectUsage : MonoBehaviour
             CancelHold();
             if (wolf.CanTarget)
                 CurrentPrompt = inventory.selected == 2 ? "Left click / ward off wolf" : wolf.Prompt;
-            return;
-        }
-
-        if (target is StormSupplySled sled)
-        {
-            CancelHold();
-            if (grabHeld && sled.BeginPull(transform.position))
-            {
-                ReleaseGrab();
-                heldSled = sled;
-            }
-            if (Input.GetKeyDown(KeyCode.E)) sled.Use();
-            CurrentPrompt = sled.CanTarget ? sled.Prompt : string.Empty;
             return;
         }
 
@@ -223,14 +198,13 @@ public class ObjectUsage : MonoBehaviour
         {
             CurrentPrompt = "E / eat from the can (" + Mathf.CeilToInt(food.FoodAmount - 1) + " servings)";
             Show(EatPanel); Value(EatSlider, food.FoodAmount, food.MaxFood);
-            if (use && stats != null && (stats.Hunger < 950 || stats.Thirst < 950 || stats.Health < 950))
-            { stats.Hunger = Mathf.Min(1000, stats.Hunger + food.SaturationAmount); stats.Thirst = Mathf.Min(1000, stats.Thirst + food.WaterAmount); stats.Health = Mathf.Min(1000, stats.Health + 100); food.FoodAmount--; food.Save(); Tell("Food restores hunger, thirst, and a little health."); }
+            if (use) Eat(food);
         }
         else if (target is WaterDrinkable water)
         {
-            CurrentPrompt = "E / drink water (" + water.WaterAmount + ")"; Show(DrinkPanel);
-            if (use && water.WaterAmount > 0 && stats != null && stats.Thirst < 950)
-            { stats.Thirst = Mathf.Min(1000, stats.Thirst + 250); water.WaterAmount--; water.Save(); Tell("Thirst restored."); }
+            CurrentPrompt = water.WaterAmount > 0 ? $"E / drink water ({water.WaterAmount} left)" : "Water source empty";
+            Show(DrinkPanel);
+            if (use) Drink(water);
         }
         else if (target is Lantern lamp)
         {
@@ -253,6 +227,28 @@ public class ObjectUsage : MonoBehaviour
             if (Input.GetMouseButton(1)) { joint.connectedBody = rigid; joint.connectedAnchor = rigid.transform.InverseTransformPoint(directHit.point); joint.spring = grabSpring; grabbing = true; }
         }
     }
+    private void Eat(Eatable food)
+    {
+        if (stats == null || food.FoodAmount <= 1 || (stats.Hunger >= 950 && stats.Thirst >= 950 && stats.Health >= 950)) return;
+
+        stats.Hunger = Mathf.Min(1000, stats.Hunger + food.SaturationAmount);
+        stats.Thirst = Mathf.Min(1000, stats.Thirst + food.WaterAmount);
+        stats.Health = Mathf.Min(1000, stats.Health + (stats.ExternallyManaged ? 45 : 100));
+        food.FoodAmount--;
+        food.Save();
+        Tell("A ration eases hunger and restores a little health.");
+    }
+
+    private void Drink(WaterDrinkable water)
+    {
+        if (stats == null || water.WaterAmount <= 0 || stats.Thirst >= 950) return;
+
+        stats.Thirst = Mathf.Min(1000, stats.Thirst + 250);
+        water.WaterAmount--;
+        water.Save();
+        Tell("Thirst restored.");
+    }
+
     private void BeginSwing(Component target)
     {
         nextSwing = Time.time + .55f;
@@ -337,8 +333,6 @@ public class ObjectUsage : MonoBehaviour
 
         var wolf = collider.GetComponentInParent<StormWolf>();
         if (wolf != null) return wolf.CanTarget ? wolf : null;
-        var sled = collider.GetComponentInParent<StormSupplySled>();
-        if (sled != null) return sled.CanTarget ? sled : null;
         var gate = collider.GetComponentInParent<StormLookoutGate>();
         if (gate != null) return gate;
         var trailTask = collider.GetComponentInParent<StormTrailTask>();
@@ -360,8 +354,6 @@ public class ObjectUsage : MonoBehaviour
     private void CancelHold() { holding = null; HoldProgress = 0f; }
     public void ReleaseGrab()
     {
-        if (heldSled != null) heldSled.EndPull();
-        heldSled = null;
         if (joint != null) { joint.spring = 0f; joint.connectedBody = null; }
         grabbing = false;
     }

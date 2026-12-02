@@ -6,15 +6,6 @@ namespace StormSurvival
     {
         public const int PreviewSeed = 824;
 
-        // The sled pulls toward negative X. Each rack stays on the right shoulder
-        // with room to slide onto open ground beside the trail.
-        private static readonly Vector2[] SledSites =
-        {
-            new Vector2(5.6f, 72.75f),
-            new Vector2(5.1f, 79.5f),
-            new Vector2(5.3f, 96.25f),
-        };
-
         private static readonly (Vector2 Food, Vector2 Water)[] FoodStashes =
         {
             // Both props sit off the walking lane, with a clear approach from the trail.
@@ -35,7 +26,6 @@ namespace StormSurvival
             Seed = seed;
             var random = new System.Random(seed);
 
-            SledSite = Ground(SledSites[random.Next(SledSites.Length)]);
             var (food, water) = FoodStashes[random.Next(FoodStashes.Length)];
             StashFoodSite = Ground(food);
             StashWaterSite = Ground(water);
@@ -50,7 +40,6 @@ namespace StormSurvival
         }
 
         public int Seed { get; }
-        public Vector3 SledSite { get; }
         public Vector3 StashFoodSite { get; }
         public Vector3 StashWaterSite { get; }
         public Vector3 StashMarkerSite { get; }

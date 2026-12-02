@@ -8,8 +8,8 @@ Single-player first-person survival/adventure. Intended audience: players comfor
 
 ## Game script
 
-1. **Trailhead / learn preparation.** Start with an animated pickaxe, an empty fuel cup, and cloth. Amber wraps mark timber and rock. Mining grants stone; timber grants wood. A nearby fire ring teaches material costs, warmth, drying, and checkpoints. Craft a torch and light it at the fire. Eat and drink from the template supplies.
-2. **Logging route / practice movement.** A low branch introduces jumping and a stone crawlspace teaches crouching. Learn to fill the fuel cup and refill the lantern at the logging camp. A wolf crosses the main trail at one of three spots, then roams the surrounding woods. Standing players who come into view can be chased. A growl signals its lunge, and one bite ends the run. Crouch at a distance or use the torch to drive it away. Look for marked supplies and an optional sled that can be pulled free.
+1. **Trailhead / learn preparation.** Start with an animated pickaxe, an empty fuel cup, and cloth. Amber wraps mark timber and rock. Mining grants stone; timber grants wood. A nearby fire ring teaches material costs, warmth, and checkpoints. Craft a torch and light it at the fire. Eat a ration and drink from a small pond.
+2. **Logging route / practice movement.** A low branch introduces jumping and a stone crawlspace teaches crouching. Learn to fill the fuel cup and refill the lantern at the logging camp. A wolf crosses the main trail at one of three spots, then roams the surrounding woods. Standing players who come into view can be chased. A growl signals its lunge, and one bite ends the run. Crouch at a distance or use the torch to drive it away. Look for marked supplies by the camp.
 3. **River / apply the tool differently.** The pickaxe now clears rubble rather than only collecting a resource. A falling trunk forms a crossing. Jump a branch on the narrow bridge while maintaining position. A fall costs warmth/health and sends the player ashore.
 4. **Far bank / plan ahead.** Build another fire, rest, replenish needs, and carry wood toward the lookout. A second wolf patrols the woods beyond the camp.
 5. **Ridge / apply crouching differently.** Gusts slow the player and push them sideways. Their timing and force change between adventures, with rising wind and swaying trees as warnings. Players can time the exposed shortcut or take the longer covered route with food and water. A third wolf patrols the upper ridge between the fork and the lookout camp.
@@ -20,7 +20,7 @@ Single-player first-person survival/adventure. Intended audience: players comfor
 
 ## Rules, states, and feedback
 
-Wood and stone are limited by gathering actions; timber renews. Crafting consumes exact costs only when all requirements are satisfied. Exposure raises wetness and drains warmth; freezing drains health. Sprinting and jumping spend stamina. Shelter dries and a fire rapidly restores warmth. Food and water replenish the template's hunger/thirst meters. Stowing the torch conserves fuel but removes its warmth protection.
+Wood and stone are limited by gathering actions; timber renews. Crafting consumes exact costs only when all requirements are satisfied. Rain drains warmth. Warmth, hunger, and thirst can each drain health when they fall below 20%. Sprinting and jumping spend stamina, and sprinting also uses food and water faster. Shelter slows heat loss and a fire rapidly warms the player. A warm, fed, hydrated player can recover health at a fire. Stowing the torch conserves fuel and gives up its warmth protection.
 
 Title, play, pause, crafting, failure, and rescue-result states are explicit. Pause/crafting stop survival time and disable player interaction. Failure restores the last in-session campfire checkpoint, retains route progress, and provides enough supplies to recover. Restart begins a fresh adventure.
 

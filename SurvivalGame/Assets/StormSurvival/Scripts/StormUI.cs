@@ -34,11 +34,11 @@ namespace StormSurvival
         private bool introView;
         private readonly Texture2D[] guideArt = new Texture2D[6];
         private Text objective, supplies, weather, weatherDetail, direction, prompt, notice;
-        private Text torchStatus, fuelStatus, menuTitle, menuSummary, primaryText, secondaryText;
+        private Text torchStatus, fuelStatus, vitalWarning, menuTitle, menuSummary, primaryText, secondaryText;
         private Button primary, secondary;
         private RectTransform holdTrack;
         private Image holdFill;
-        private readonly Meter[] meters = new Meter[6];
+        private readonly Meter[] meters = new Meter[5];
         private readonly Image[] slotBorders = new Image[3];
         private readonly Image[] slotKeys = new Image[3];
         private readonly Text[] slotNumbers = new Text[3];
@@ -114,7 +114,7 @@ namespace StormSurvival
             meters[2] = BuildMeter(vitals, "Stamina", 91, new Color32(184, 219, 143, 255));
             meters[3] = BuildMeter(vitals, "Hunger", 115, new Color32(212, 180, 137, 255));
             meters[4] = BuildMeter(vitals, "Thirst", 139, new Color32(128, 201, 225, 255));
-            meters[5] = BuildMeter(vitals, "Wetness", 163, new Color32(142, 183, 212, 255));
+            vitalWarning = Label(vitals, "Survival warning", "", 15, 166, 214, 22, 13, Gold, bold: true);
 
             var equipment = Place(hud, "Equipment", Bottom, -234, -81, 468, 57);
             BuildSlot(equipment, 1, "Pickaxe", "Left click to mine");
@@ -376,7 +376,7 @@ namespace StormSurvival
                     string retryCopy = "Return to " + game.CheckpointName + " with your supplies and opened routes.";
                     menuSummary.text = game.FailureReason != null
                         ? game.FailureReason + "\n" + retryCopy
-                        : retryCopy + "\nFire restores warmth, and shelter helps you dry.";
+                        : retryCopy + "\nUse a campfire to warm up before moving on.";
                     primaryText.text = "Retry checkpoint";
                     break;
                 case StormMode.Won:
@@ -397,12 +397,12 @@ namespace StormSurvival
             objective.text = game.Objective;
             supplies.text = "Wood " + state.Wood + "     Stone " + state.Stone + "     Cloth " + state.Cloth;
 
-            meters[0].Set(state.Health / 100f, state.Health < 25);
-            meters[1].Set(state.Warmth / 100f, state.Warmth < 20);
-            meters[2].Set(state.Stamina / 100f, state.Stamina < 16);
-            meters[3].Set(player.Stats.Hunger / 1000f, player.Stats.Hunger < 250);
-            meters[4].Set(player.Stats.Thirst / 1000f, player.Stats.Thirst < 250);
-            meters[5].Set(state.Wetness / 100f, state.Wetness >= 85);
+            meters[0].Set(state.Health / 100f, state.Health < 25f || state.HealthThreat != SurvivalThreat.None);
+            meters[1].Set(state.Warmth / 100f, state.Warmth < SurvivalState.WarmthWarning);
+            meters[2].Set(state.Stamina / 100f, state.Stamina < SurvivalState.JumpCost);
+            meters[3].Set(player.Stats.Hunger / 1000f, player.Stats.Hunger < SurvivalState.HungerWarning);
+            meters[4].Set(player.Stats.Thirst / 1000f, player.Stats.Thirst < SurvivalState.ThirstWarning);
+            UpdateVitalWarning(state, player.Stats);
 
             int slot = player.Inventory.selected;
             if (displayedSlot != slot)
@@ -453,24 +453,47 @@ namespace StormSurvival
             UpdateWeather();
         }
 
+        private void UpdateVitalWarning(SurvivalState state, LifeStats stats)
+        {
+            vitalWarning.color = state.HealthThreat != SurvivalThreat.None ? Alert : Gold;
+            vitalWarning.text = state.HealthThreat switch
+            {
+                SurvivalThreat.Cold => "Cold is draining health",
+                SurvivalThreat.Hunger => "Hunger is draining health",
+                SurvivalThreat.Thirst => "Thirst is draining health",
+                _ => string.Empty
+            };
+            if (state.HealthThreat != SurvivalThreat.None) return;
+
+            if (state.Warmth < SurvivalState.WarmthWarning) vitalWarning.text = "Warmth low · find a fire";
+            else if (stats.Thirst < SurvivalState.ThirstWarning) vitalWarning.text = "Thirst low · find a pond";
+            else if (stats.Hunger < SurvivalState.HungerWarning) vitalWarning.text = "Hunger low · eat a ration";
+            else if (state.Stamina < SurvivalState.JumpCost) vitalWarning.text = "Stamina low · walk to recover";
+            else if (state.RecoveringHealth)
+            {
+                vitalWarning.text = "Health recovering at the fire";
+                vitalWarning.color = Muted;
+            }
+        }
+
         private void UpdateWeather()
         {
             weather.color = Gold;
             if (game.Warming)
             {
                 weather.text = "BY THE FIRE";
-                weatherDetail.text = "Warming up and drying";
+                weatherDetail.text = "Warmth recovering";
             }
             else if (game.Sheltered)
             {
                 weather.text = "SHELTERED";
-                weatherDetail.text = "Drying out";
+                weatherDetail.text = "Warming slowly under cover";
             }
             else if (!game.Weather.OnRidge(game.Player.transform.position))
             {
                 weather.text = "EXPOSED TO RAIN";
-                weatherDetail.text = game.Needs.Warmth < 20 ? "Warmth low. Find a campfire." : "Find cover or light a torch";
-                if (game.Needs.Warmth < 20) weather.color = Alert;
+                weatherDetail.text = "Find cover or light a torch";
+                if (game.Needs.Warmth < SurvivalState.WarmthWarning) weather.color = Alert;
             }
             else if (game.Weather.Gusting)
             {

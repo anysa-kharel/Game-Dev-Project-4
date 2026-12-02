@@ -118,7 +118,6 @@ namespace StormSurvival
                 next = new StormRunLayout(Random.Range(1, int.MaxValue));
             }
             while (previousLayout != null &&
-                next.SledSite == previousLayout.SledSite &&
                 next.StashFoodSite == previousLayout.StashFoodSite &&
                 next.SpareFuelSite == previousLayout.SpareFuelSite);
 
@@ -145,21 +144,35 @@ namespace StormSurvival
             waterCooldown -= Time.deltaTime;
             Sheltered = World.IsSheltered(Player.transform.position);
             Warming = World.NearBurningFire(Player.transform.position);
-            if (!Needs.Rescued) Player.Stats.Tick(Time.deltaTime);
-            Needs.Health = Player.Stats.Health * 0.1f;
-            Needs.Step(Time.deltaTime, Sheltered, Warming, Weather.Intensity, Player.Inventory.selected == 0);
+            var stats = Player.Stats;
+            Needs.Health = stats.Health * .1f;
+            Needs.Step(Time.deltaTime, Sheltered, Warming, Weather.Intensity, Player.Inventory.selected == 0,
+                Player.Controller.IsRunning, ref stats.Hunger, ref stats.Thirst);
             Vector3 position = Player.transform.position;
+            string failure = null;
             if (waterCooldown <= 0f && TryGetFloodedShore(position, out float shore))
             {
                 waterCooldown = 3f;
-                Needs.Damage(24f); Needs.Wetness = 100f; Needs.Warmth = Mathf.Max(0, Needs.Warmth - 22f);
+                Needs.Damage(24f);
+                Needs.Warmth = SurvivalState.Clamp(Needs.Warmth - 22f);
+                failure = "The flood took the last of your strength.";
                 Player.Teleport(new Vector3(0, StormWorld.Height(shore) + 0.2f, shore));
                 Audio.Play("water", position, 0.8f);
-                Toast("The current swept you ashore. You are soaked. Find shelter or fire.", 7f);
+                Toast("The current swept you ashore. You lost health and warmth. Find a campfire.", 7f);
             }
-            if (position.y < -12f) Needs.Damage(100f);
-            Player.Stats.Health = Needs.Health * 10f;
-            if (!Needs.Alive) Fail();
+            if (position.y < -12f)
+            {
+                Needs.Damage(100f);
+                failure = "The fall was too far.";
+            }
+            stats.Health = Needs.Health * 10f;
+            if (!Needs.Alive) Fail(failure ?? (Needs.HealthThreat switch
+            {
+                SurvivalThreat.Cold => "You succumbed to the cold.",
+                SurvivalThreat.Hunger => "Hunger drained the last of your strength.",
+                SurvivalThreat.Thirst => "You succumbed to dehydration.",
+                _ => null
+            }));
         }
 
         private bool TryGetFloodedShore(Vector3 position, out float shore)
@@ -242,7 +255,7 @@ namespace StormSurvival
             checkpoint.y = StormWorld.Height(checkpoint.z) + 0.2f;
             CheckpointName = fire.label;
             Audio.Play("checkpoint", checkpoint, 0.5f);
-            Toast("CHECKPOINT  /  " + CheckpointName + "\nRest by the fire to dry out and warm up.", 7f);
+            Toast("CHECKPOINT  /  " + CheckpointName + "\nRest by the fire to warm up.", 7f);
         }
         public void Retry()
         {
