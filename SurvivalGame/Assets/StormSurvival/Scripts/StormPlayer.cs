@@ -42,6 +42,7 @@ namespace StormSurvival
             Stats.ExternallyManaged = true; Stats.Health = 800; Stats.Hunger = 800; Stats.Thirst = 650;
             Controller.ConfigureSpeeds(4.1f, 6.4f); Controller.SetHeadBob(false);
             Controller.Jumped += OnJump;
+            Inventory.UseStormControlOrder = true;
             Inventory.selected = 2; Inventory.Refresh();
             BuildTorchFlame();
             Usage.PlayerCam = View; Usage.stats = Stats; Usage.inventory = Inventory; Usage.OilHolder = FuelCup;

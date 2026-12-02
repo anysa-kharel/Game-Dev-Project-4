@@ -37,7 +37,7 @@ namespace StormSurvival
         public bool CanTarget => Phase != StormWolfPhase.Retreat && Phase != StormWolfPhase.Gone;
         public string Prompt => game.Player.Inventory.selected == 2
             ? "Left click / fend off the wolf"
-            : "Face the wolf with a lit torch, or press 3 for the pickaxe";
+            : "Face the wolf with a lit torch, or press 1 for the pickaxe";
 
         internal static StormWolf Build(StormGame game, StormWorld world, Transform parent, string territory,
             Vector2 span, (Vector2 Home, Vector2 Crossing) site, int seed)

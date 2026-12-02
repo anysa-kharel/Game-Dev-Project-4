@@ -3,7 +3,7 @@ using UnityEngine.SceneManagement;
 
 namespace StormSurvival
 {
-    public enum StormMode { Title, Playing, Paused, Crafting, Failed, Won }
+    public enum StormMode { Title, Playing, Paused, Crafting, Failed, Won, Story, FieldGuide }
     public sealed class StormGame : MonoBehaviour
     {
         public GameObject[] trees, rocks;
@@ -19,7 +19,7 @@ namespace StormSurvival
         public static StormGame Instance { get; private set; }
         public SurvivalState Needs { get; private set; } = new SurvivalState();
         public StormRunLayout RunLayout { get; private set; }
-        public StormMode Mode { get; private set; } = StormMode.Title;
+        public StormMode Mode { get; private set; } = StormMode.Story;
         public bool Running => Mode == StormMode.Playing;
         public StormWorld World { get; private set; }
         public StormPlayer Player { get; private set; }
@@ -38,6 +38,7 @@ namespace StormSurvival
         private Vector3 checkpoint = new Vector3(0, 0.2f, 3);
         private StormInteractable checkpointFire;
         private float waterCooldown;
+        private int introActionFrame = -1;
         private static StormRunLayout previousLayout;
 
         private StormLookoutGate PendingLookoutGate => Needs.BridgeBuilt && Player != null && Player.transform.position.z >= 236f &&
@@ -52,7 +53,7 @@ namespace StormSurvival
             {
                 if (PendingLookoutGate is StormLookoutGate gate) return gate.Objective;
                 if (PendingBackcountry is StormBackcountry backcountry) return backcountry.Objective;
-                if (!Needs.HasPickaxe) return "Select the pickaxe with 3.";
+                if (!Needs.HasPickaxe) return "Select the pickaxe with 1.";
                 if (!Needs.FirstFire)
                     return Needs.Wood >= 3 && Needs.Stone >= 2
                         ? "Hold E at the campfire ring to build a fire."
@@ -106,7 +107,7 @@ namespace StormSurvival
             Player = World.CreatePlayer();
             Weather = gameObject.AddComponent<StormWeather>(); Weather.Initialize(this);
             UI = gameObject.AddComponent<StormUI>(); UI.Build(this);
-            SetMode(StormMode.Title);
+            SetMode(StormMode.Story);
         }
 
         private static StormRunLayout CreateRunLayout()
@@ -137,7 +138,7 @@ namespace StormSurvival
                 if (Mode == StormMode.Playing) SetMode(StormMode.Crafting);
                 else if (Mode == StormMode.Crafting) SetMode(StormMode.Playing);
             }
-            if (Input.GetKeyDown(KeyCode.Return) && Mode == StormMode.Title) Begin();
+            if (Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter)) AdvanceIntroduction();
             if (Input.GetKeyDown(KeyCode.R) && Mode == StormMode.Failed) Retry();
             if (!Running) return;
             Elapsed += Time.deltaTime;
@@ -195,6 +196,24 @@ namespace StormSurvival
             FailureReason = reason;
             Audio.Play("failure", Player.transform.position, .7f);
             SetMode(StormMode.Failed);
+        }
+
+        internal void AdvanceIntroduction()
+        {
+            if (introActionFrame == Time.frameCount) return;
+            StormMode next;
+            switch (Mode)
+            {
+                case StormMode.Story: next = StormMode.FieldGuide; break;
+                case StormMode.FieldGuide: next = StormMode.Title; break;
+                case StormMode.Title: next = StormMode.Playing; break;
+                default: return;
+            }
+
+            // Return can also submit a focused Canvas button in the same frame.
+            introActionFrame = Time.frameCount;
+            if (next == StormMode.Playing) Begin();
+            else SetMode(next);
         }
 
         public void Begin() { SetMode(StormMode.Playing); Toast("Follow the amber trail markers.", 5f); }

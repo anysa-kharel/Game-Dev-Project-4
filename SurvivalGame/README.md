@@ -12,6 +12,8 @@ The supplied project had old built-in rendering settings alongside newer URP ass
 
 ## Goal
 
+Read the background story, then choose **Continue** to see the illustrated field guide. Continue again to reach **Begin Survival**.
+
 Gather wood and mine stone. Prepare a campfire and torch, clear the river crossing, and choose a route over the ridge. Start the lookout generator and aim the spotlight at the clearing marked by three amber lamps. Once the clearing signals back, light the beacon with **6 wood, a burning torch, and generator power**.
 
 | Control | Action |
@@ -20,7 +22,7 @@ Gather wood and mine stone. Prepare a campfire and torch, clear the river crossi
 | Shift | Sprint; consumes stamina |
 | Space | Jump; costs stamina |
 | C or Ctrl | Crouch; also reduces gust push |
-| 1 / 2 / 3 | Torch / fuel cup / pickaxe |
+| 1 / 2 / 3 | Pickaxe / fuel cup / torch |
 | Left click | Swing the held tool; pickaxe mines rocks and timber |
 | Hold E | Campfire, supply crate, beacon |
 | E | Eat, drink, collect supplies or fuel, use trail equipment, turn the rescue spotlight |

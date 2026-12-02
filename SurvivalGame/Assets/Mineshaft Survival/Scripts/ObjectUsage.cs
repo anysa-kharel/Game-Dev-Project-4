@@ -163,7 +163,7 @@ public class ObjectUsage : MonoBehaviour
             CurrentPrompt = adventure.Prompt;
             if (adventure.IsChoppable)
             {
-                if (inventory.selected != 2) CurrentPrompt = "3 / equip pickaxe";
+                if (inventory.selected != 2) CurrentPrompt = inventory.PickaxeEquipPrompt;
                 CancelHold();
             }
             else if (Input.GetKey(KeyCode.E))
@@ -180,7 +180,7 @@ public class ObjectUsage : MonoBehaviour
         if (target is Mineable mine)
         {
             if (mine.CanMine)
-                CurrentPrompt = inventory.selected == 2 ? "Left click / mine rock" : "3 / equip pickaxe";
+                CurrentPrompt = inventory.selected == 2 ? "Left click / mine rock" : inventory.PickaxeEquipPrompt;
             return;
         }
 

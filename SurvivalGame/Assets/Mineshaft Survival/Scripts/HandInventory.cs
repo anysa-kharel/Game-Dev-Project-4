@@ -4,14 +4,19 @@ public class HandInventory : MonoBehaviour
     public GameObject Slot1, Slot2, Slot3;
     public int selected;
     [System.NonSerialized] public bool InputEnabled = true;
+    internal bool UseStormControlOrder { get; set; }
+    internal string PickaxeEquipPrompt => UseStormControlOrder ? "1 / equip pickaxe" : "3 / equip pickaxe";
+
+    internal int SlotForNumber(int number) => UseStormControlOrder ? 3 - number : number - 1;
+
     private void Start() { Refresh(); }
     private void Update()
     {
         if (!InputEnabled || Time.timeScale <= 0f) return;
         int previous = selected;
-        if (Input.GetKeyDown(KeyCode.Alpha1)) selected = 0;
-        if (Input.GetKeyDown(KeyCode.Alpha2)) selected = 1;
-        if (Input.GetKeyDown(KeyCode.Alpha3)) selected = 2;
+        if (Input.GetKeyDown(KeyCode.Alpha1)) selected = SlotForNumber(1);
+        if (Input.GetKeyDown(KeyCode.Alpha2)) selected = SlotForNumber(2);
+        if (Input.GetKeyDown(KeyCode.Alpha3)) selected = SlotForNumber(3);
         float scroll = Input.GetAxis("Mouse ScrollWheel"); if (scroll > 0) selected++; else if (scroll < 0) selected--;
         selected = (selected % 3 + 3) % 3;
         if (previous != selected) Refresh();

@@ -29,7 +29,10 @@ namespace StormSurvival
         private Texture2D reticleTexture;
         private RawImage reticle;
         private Sprite roundedSprite;
-        private RectTransform hud, menu, interaction, noticeCard;
+        private RectTransform hud, menu, story, fieldGuide, interaction, noticeCard;
+        private int playerViewMask;
+        private bool introView;
+        private readonly Texture2D[] guideArt = new Texture2D[6];
         private Text objective, supplies, weather, weatherDetail, direction, prompt, notice;
         private Text torchStatus, fuelStatus, menuTitle, menuSummary, primaryText, secondaryText;
         private Button primary, secondary;
@@ -81,6 +84,7 @@ namespace StormSurvival
 
             BuildHud(root);
             BuildMenu(root);
+            BuildIntroduction(root);
             RefreshMode();
         }
 
@@ -113,9 +117,9 @@ namespace StormSurvival
             meters[5] = BuildMeter(vitals, "Wetness", 163, new Color32(142, 183, 212, 255));
 
             var equipment = Place(hud, "Equipment", Bottom, -234, -81, 468, 57);
-            torchStatus = BuildSlot(equipment, 0, "Torch", "");
-            fuelStatus = BuildSlot(equipment, 1, "Fuel cup", "");
-            BuildSlot(equipment, 2, "Pickaxe", "Left click to mine");
+            BuildSlot(equipment, 1, "Pickaxe", "Left click to mine");
+            fuelStatus = BuildSlot(equipment, 2, "Fuel cup", "");
+            torchStatus = BuildSlot(equipment, 3, "Torch", "");
             var shortcuts = CardAt(hud, "Shortcuts", Bottom, -94, -116, 188, 25);
             Label(shortcuts, "Craft and pause hotkeys", "Tab  Craft     ·     Esc  Pause", 4, 0, 180, 25,
                 12, Paper, TextAnchor.MiddleCenter);
@@ -153,16 +157,118 @@ namespace StormSurvival
             };
         }
 
-        private Text BuildSlot(RectTransform parent, int index, string name, string detail)
+        private Text BuildSlot(RectTransform parent, int key, string name, string detail)
         {
-            var slot = Place(parent, name, TopLeft, index * 159, 0, 150, 57);
+            int index = game.Player.Inventory.SlotForNumber(key);
+            var slot = Place(parent, name, TopLeft, (key - 1) * 159, 0, 150, 57);
             slotBorders[index] = AddImage(slot, Border, true);
             AddImage(Place(slot, "Background", TopLeft, 1, 1, 148, 55), Card, true);
             slotKeys[index] = ImageAt(slot, "Keycap", TopLeft, 9, 13, 30, 30, Track, true);
-            slotNumbers[index] = Label(slot, "Key", (index + 1).ToString(), 9, 13, 30, 30,
+            slotNumbers[index] = Label(slot, "Key", key.ToString(), 9, 13, 30, 30,
                 15, Paper, TextAnchor.MiddleCenter, true);
             Label(slot, "Equipment name", name, 48, 9, 99, 19, 15, Paper, bold: true);
             return Label(slot, "Equipment status", detail, 48, 31, 98, 19, 11, Muted);
+        }
+
+        private void BuildIntroduction(RectTransform root)
+        {
+            story = Layer(root, "Background story");
+            AddImage(Layer(story, "Storm shade"), new Color32(12, 24, 24, 59));
+            var gradient = Layer(story, "Story gradient").gameObject.AddComponent<RawImage>();
+            gradient.texture = backdropTexture;
+            gradient.raycastTarget = false;
+            var storyFrame = Place(story, "Story layout", Center, -640, -360, 1280, 720);
+            Label(storyFrame, "Game name", "THE BIG STORM", 80, 99, 470, 24, 17, Gold, bold: true);
+            Box(storyFrame, "Story rule", TopLeft, 81, 135, 55, 3, Gold);
+            var headline = Label(storyFrame, "Story heading", "The road\nwashed out.", 75, 155, 635, 181, 77, Paper, bold: true);
+            headline.lineSpacing = .92f;
+            var circumstances = Label(storyFrame, "How you got here",
+                "Hours of rain washed out the logging road behind you. Your phone has no signal, and the temperature is falling.",
+                81, 354, 513, 88, 22, Paper);
+            circumstances.lineSpacing = 1.12f;
+            var mission = Label(storyFrame, "How to get rescued",
+                "Gather supplies, keep warm, and follow the forest trail to the old lookout. Light its beacon so rescuers can find you.",
+                81, 451, 513, 92, 22, Muted);
+            mission.lineSpacing = 1.12f;
+            AddContinue(storyFrame, 81, 580);
+
+            fieldGuide = Layer(root, "Intro field guide");
+            AddImage(Layer(fieldGuide, "Field guide backdrop"), new Color32(10, 20, 19, 242));
+            var guideFrame = Place(fieldGuide, "Field guide layout", Center, -640, -360, 1280, 720);
+            Box(guideFrame, "Field guide rule", TopLeft, 80, 54, 48, 3, Gold);
+            Label(guideFrame, "Field guide heading", "Field guide", 77, 66, 620, 65, 53, Paper, bold: true);
+            Label(guideFrame, "How to interact", "Use the number keys to equip tools. Aim at an item to see its action.",
+                81, 132, 860, 32, 19, Muted);
+
+            BuildIntroCard(guideFrame, 80, 185, "Pickaxe", "1",
+                "Left-click to break timber and mine stone. Use both to build a campfire.",
+                StormIntroIllustrations.Subject.Pickaxe, StormIntroIllustrations.Subject.TimberAndStone);
+            BuildIntroCard(guideFrame, 652, 185, "Fuel cup & generator", "2",
+                "Press E at a fuel barrel. At the generator, press R to refill it, then E to start it.",
+                StormIntroIllustrations.Subject.Generator, StormIntroIllustrations.Subject.FuelCup);
+            BuildIntroCard(guideFrame, 80, 385, "Torch", "3",
+                "Craft a torch with Tab. Hold E at a burning campfire to light it, then carry it to stay warm.",
+                StormIntroIllustrations.Subject.Torch);
+            BuildIntroCard(guideFrame, 652, 385, "Wolves", null,
+                "Face a wolf with a lit torch to drive it away. Hit it with the pickaxe to stagger it. A bite ends the run.",
+                StormIntroIllustrations.Subject.Wolf);
+            AddContinue(guideFrame, 972, 608);
+        }
+
+        private void AddContinue(RectTransform frame, int x, int y)
+        {
+            var button = MakeButton(frame, "Continue", x, y, 228, 55, Gold, Ink, out var label);
+            label.text = "Continue";
+            button.onClick.AddListener(game.AdvanceIntroduction);
+        }
+
+        private void BuildIntroCard(RectTransform frame, int x, int y, string title, string key, string details,
+            StormIntroIllustrations.Subject subject, StormIntroIllustrations.Subject? supporting = null)
+        {
+            var card = CardAt(frame, title, TopLeft, x, y, 548, 182);
+            var artPanel = Place(card, "Illustration panel", TopLeft, 14, 14, 146, 154);
+            AddImage(artPanel, new Color32(28, 47, 42, 255), true);
+            if (supporting.HasValue)
+            {
+                AddGuideArt(artPanel, subject, 9, 2, 126);
+                AddGuideArt(artPanel, supporting.Value, 67, 88, 76);
+            }
+            else AddGuideArt(artPanel, subject, 5, 9, 136);
+
+            int titleX = 179;
+            if (key != null)
+            {
+                ImageAt(card, "Equip keycap", TopLeft, 179, 21, 32, 32, Gold, true);
+                Label(card, "Equip key", key, 179, 21, 32, 32, 17, Ink, TextAnchor.MiddleCenter, true);
+                titleX = 223;
+            }
+            Label(card, "Guide item title", title, titleX, 21, 529 - titleX, 32, 24, Paper, TextAnchor.MiddleLeft, true);
+            var instruction = Label(card, "Guide instruction", details, 179, 68, 338, 101, 18, Muted);
+            instruction.lineSpacing = 1.14f;
+        }
+
+        private void AddGuideArt(RectTransform panel, StormIntroIllustrations.Subject subject, int x, int y, int size)
+        {
+            var texture = StormIntroIllustrations.Create(subject);
+            guideArt[(int)subject] = texture;
+            float height = (float)texture.height / texture.width * size;
+            var art = Place(panel, subject + " illustration", TopLeft, x, y + (size - height) * .5f, size, height)
+                .gameObject.AddComponent<RawImage>();
+            art.texture = texture;
+            art.raycastTarget = false;
+        }
+
+        private void SetIntroView(bool enabled)
+        {
+            if (introView == enabled || game.Player == null || game.Player.View == null) return;
+            var view = game.Player.View;
+            if (enabled)
+            {
+                playerViewMask = view.cullingMask;
+                view.cullingMask &= ~(1 << game.Player.gameObject.layer);
+            }
+            else view.cullingMask = playerViewMask;
+            introView = enabled;
         }
 
         private void BuildMenu(RectTransform root)
@@ -191,7 +297,7 @@ namespace StormSurvival
             Box(guide, "Controls divider", TopLeft, 25, 63, 385, 1, Track);
             GuideRow(guide, 77, "WASD  /  Mouse", "Move and look");
             GuideRow(guide, 106, "Shift  /  Space  /  C", "Sprint, jump, crouch");
-            GuideRow(guide, 135, "1  /  2  /  3", "Equip torch, fuel cup, pickaxe");
+            GuideRow(guide, 135, "1  /  2  /  3", "Equip pickaxe, fuel cup, torch");
             GuideRow(guide, 164, "Left click", "Mine with the pickaxe");
             GuideRow(guide, 193, "E", "Drink water, eat, use equipment");
             GuideRow(guide, 222, "Hold E", "Build a fire or light the beacon");
@@ -214,7 +320,7 @@ namespace StormSurvival
         {
             switch (game.Mode)
             {
-                case StormMode.Title: game.Begin(); break;
+                case StormMode.Title: game.AdvanceIntroduction(); break;
                 case StormMode.Paused: game.SetMode(StormMode.Playing); break;
                 case StormMode.Crafting: game.CraftTorch(); break;
                 case StormMode.Failed: game.Retry(); break;
@@ -225,9 +331,15 @@ namespace StormSurvival
         public void RefreshMode()
         {
             if (menu == null) return;
+            bool showStory = game.Mode == StormMode.Story;
+            bool showGuide = game.Mode == StormMode.FieldGuide;
+            bool inIntroduction = showStory || showGuide;
             hud.gameObject.SetActive(game.Running);
-            menu.gameObject.SetActive(!game.Running);
-            if (game.Running) return;
+            story.gameObject.SetActive(showStory);
+            fieldGuide.gameObject.SetActive(showGuide);
+            menu.gameObject.SetActive(!game.Running && !inIntroduction);
+            SetIntroView(inIntroduction);
+            if (game.Running || inIntroduction) return;
 
             var state = game.Needs;
             primary.interactable = true;
@@ -573,6 +685,8 @@ namespace StormSurvival
 
         private void OnDestroy()
         {
+            SetIntroView(false);
+            foreach (var texture in guideArt) Destroy(texture);
             Destroy(roundedSprite);
             Destroy(roundedTexture);
             Destroy(backdropTexture);

@@ -25,7 +25,7 @@ namespace StormSurvival
                 var game = StormGame.Instance;
                 var s = game.Needs;
                 if (kind == Kind.Wood)
-                    return !s.HasPickaxe ? "Select the pickaxe with 3" : "Left click  /  break down timber  " + strikes + "/3";
+                    return !s.HasPickaxe ? "Select the pickaxe with 1" : "Left click  /  break down timber  " + strikes + "/3";
                 if (kind == Kind.Campfire)
                 {
                     if (fuel <= 0f) return stocked ? "Hold E  /  light stocked campfire" : "Hold E  /  build campfire  [3 wood + 2 stone]";
@@ -90,7 +90,7 @@ namespace StormSurvival
                 case Kind.Campfire:
                     if (fuel <= 0f)
                     {
-                        if (!stocked && !s.BuildCampfire()) { game.Toast("Need 3 wood + 2 stone. Gather timber and mine marked rocks with 3 + left click."); break; }
+                        if (!stocked && !s.BuildCampfire()) { game.Toast("Need 3 wood + 2 stone. Gather timber and mine marked rocks with 1 + left click."); break; }
                         stocked = false;
                         fuel = 150f; s.FirstFire = true; flame.SetActive(true);
                         game.Audio.Play("fire", transform.position, 0.65f); game.SetCheckpoint(this);

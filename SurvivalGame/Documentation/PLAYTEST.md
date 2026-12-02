@@ -12,9 +12,9 @@ Editor runtime status: **not run in this environment**. Record results locally.
 ## Complete route
 
 - Begin with Enter or button. Mouse look, sprint stamina, jump stamina, crouch and stand-up clearance work.
-- 3 equips the original pickaxe and plays PunchPick; three hits collect wood/stone. Interaction ray does not hit the player's own hands.
+- 1 equips the original pickaxe and plays PunchPick; three hits collect wood/stone. Interaction ray does not hit the player's own hands.
 - Insufficient materials consume nothing. With 3 wood + 2 stone, Hold E builds fire. Warmth rises and wetness falls.
-- Tab pauses. Craft torch for 2 wood + 1 cloth, return, light it at fire, select 1. Torch flames/light match fuel. Select 3 and confirm stowed torch conserves fuel.
+- Tab pauses. Craft torch for 2 wood + 1 cloth, return, light it at fire, select 3. Torch flames/light match fuel. Select 1 and confirm stowed torch conserves fuel.
 - Eat and drink with E. Meter effects occur once; water remains beside its supply station.
 - Select 2; E at barrel fills cup; R at lantern consumes one cup unit and refills it.
 - Jump the training branch and crouch through the stone crawlspace. Check head clearance when releasing crouch inside. Approach the optional sled, hold right mouse and step toward the trail, then collect the bundle with E. Verify the bundle pays out once.

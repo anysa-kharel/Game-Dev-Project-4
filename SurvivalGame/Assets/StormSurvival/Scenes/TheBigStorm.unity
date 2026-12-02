@@ -38,12 +38,12 @@ RenderSettings:
   m_ReflectionIntensity: 1
   m_CustomReflection: {fileID: 0}
   m_Sun: {fileID: 0}
-  m_IndirectSpecularColor: {r: 0.18028378, g: 0.22571412, b: 0.30692285, a: 1}
   m_UseRadianceAmbientProbe: 0
 --- !u!157 &3
 LightmapSettings:
   m_ObjectHideFlags: 0
-  serializedVersion: 12
+  serializedVersion: 13
+  m_BakeOnSceneLoad: 0
   m_GISettings:
     serializedVersion: 2
     m_BounceScale: 1
@@ -161,17 +161,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: bec15db333ba5c4691133e51d4d076a3, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
-  playerTemplate: {fileID: 1928579762867810, guid: 073d73ef94a2e9e479d6418a7d745b8f, type: 3}
-  foodTemplate: {fileID: 1875780808169140, guid: 6ef7ab65d32dcea44a7c927672dc4b32, type: 3}
-  waterTemplate: {fileID: 1292915527415028, guid: 66b1647e131710644a958ef33a109fc9, type: 3}
-  fuelTemplate: {fileID: 1965392115105278, guid: 46e69d74139ec5242b2abf5e84ad29e1, type: 3}
-  generatorTemplate: {fileID: 1693570189469872, guid: 5f505982ed7cceb4f99439a140c4985c, type: 3}
-  spotlightTemplate: {fileID: 1868832706550182, guid: d2de1a3f8c7bad342aaa43012040af4b, type: 3}
-  lanternTemplate: {fileID: 1118352608671804, guid: 577e0e3579eac7847939854fd9edc561, type: 3}
-  mineTemplate: {fileID: 1464674339802760, guid: 5a67dee3a6f335040bb05d9d284074f9, type: 3}
-  miningRockTemplate: {fileID: 1604828645213650, guid: e600759969817d841803901f67a3b2fc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
   trees:
   - {fileID: 403774947235653595, guid: 9936dbb6c76a99645bbd4abefbfa08e6, type: 3}
   - {fileID: 4763368029876409534, guid: 6bb80db86f6b5a44588108d8b11c70b9, type: 3}
@@ -182,6 +173,15 @@ MonoBehaviour:
   - {fileID: 1506234916334588, guid: b1edb2076d83a7c4092e046f74006a60, type: 3}
   - {fileID: 1814908095977450, guid: d22ed9070aa985a46b58ca203aca1549, type: 3}
   - {fileID: 1312171912317838, guid: 8e509609580ad1d49ae17d8f28ece7bf, type: 3}
+  playerTemplate: {fileID: 1928579762867810, guid: 073d73ef94a2e9e479d6418a7d745b8f, type: 3}
+  foodTemplate: {fileID: 1875780808169140, guid: 6ef7ab65d32dcea44a7c927672dc4b32, type: 3}
+  waterTemplate: {fileID: 1292915527415028, guid: 66b1647e131710644a958ef33a109fc9, type: 3}
+  fuelTemplate: {fileID: 1965392115105278, guid: 46e69d74139ec5242b2abf5e84ad29e1, type: 3}
+  generatorTemplate: {fileID: 1693570189469872, guid: 5f505982ed7cceb4f99439a140c4985c, type: 3}
+  spotlightTemplate: {fileID: 1868832706550182, guid: d2de1a3f8c7bad342aaa43012040af4b, type: 3}
+  lanternTemplate: {fileID: 1118352608671804, guid: 577e0e3579eac7847939854fd9edc561, type: 3}
+  mineTemplate: {fileID: 1464674339802760, guid: 5a67dee3a6f335040bb05d9d284074f9, type: 3}
+  miningRockTemplate: {fileID: 1604828645213650, guid: e600759969817d841803901f67a3b2fc, type: 3}
   groundTexture: {fileID: 2800000, guid: b3bc0263e489e934c818df2c19311d4f, type: 3}
   woodTexture: {fileID: 2800000, guid: 54b77dc026ea68e42a1a24118438d86d, type: 3}
   surfaceMaterial: {fileID: 2100000, guid: c3fc031c20f25f99b99393304211803d, type: 2}
