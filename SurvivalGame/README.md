@@ -33,7 +33,7 @@ Gather wood and mine stone. Prepare a campfire and torch, clear the river crossi
 
 ## Survival and progression
 
-- Campfire: **3 wood + 2 stone**. Burns for 150 seconds; 1 wood adds 90 seconds when fuel is low. A burning fire warms you quickly and can restore health if you are warm, fed, and hydrated. Resting there sets an in-session checkpoint.
+- Campfire: **3 wood + 2 stone**. Hold **E** to light the fire and save an in-session checkpoint. The fire burns for 150 seconds. Add 1 wood for 90 more seconds when fuel is low. A burning fire warms you quickly and can restore health if you are warm, fed, and hydrated.
 - Torch: **2 wood + 1 cloth**. You start with one cloth. Craft with Tab, then hold E at a burning fire to light it. Rewrapping costs 1 wood. A held burning torch slows heat loss; stowing it conserves fuel.
 - Timber takes three pickaxe swings and gives four wood; it renews after 65 seconds. Amber-marked rocks give four stone. Mining the marked river rubble releases the bridge.
 - Eat rations and drink from small ponds with **E**. Each pond has three drinks. Extra supplies sit by the logging camp, on the exposed ridge, and in the relay woods. Use the fuel cup to take oil from barrels and refill the generator.

@@ -141,7 +141,7 @@ public class ObjectUsage : MonoBehaviour
                 if (inventory.selected != 2) CurrentPrompt = inventory.PickaxeEquipPrompt;
                 CancelHold();
             }
-            else if (Input.GetKey(KeyCode.E))
+            else if (adventure.CanHold && Input.GetKey(KeyCode.E))
             {
                 if (holding != adventure) { holding = adventure; HoldProgress = 0; }
                 HoldProgress += Time.deltaTime / adventure.HoldSeconds;

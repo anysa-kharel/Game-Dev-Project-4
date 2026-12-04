@@ -201,7 +201,7 @@ namespace StormSurvival
                 81, 132, 860, 32, 19, Muted);
 
             BuildIntroCard(guideFrame, 80, 185, "Pickaxe", "1",
-                "Left-click to break timber and mine stone. Use both to build a campfire.",
+                "Left-click to gather wood and stone. Light a campfire to save a checkpoint.",
                 StormIntroIllustrations.Subject.Pickaxe, StormIntroIllustrations.Subject.TimberAndStone);
             BuildIntroCard(guideFrame, 652, 185, "Fuel cup & generator", "2",
                 "Press E at the red fuel tank. At the generator, press R to refill it, then E to start it.",
@@ -300,7 +300,7 @@ namespace StormSurvival
             GuideRow(guide, 135, "1  /  2  /  3", "Equip pickaxe, fuel cup, torch");
             GuideRow(guide, 164, "Left click", "Mine with the pickaxe");
             GuideRow(guide, 193, "E", "Drink water, eat, use equipment");
-            GuideRow(guide, 222, "Hold E", "Build a fire or light the beacon");
+            GuideRow(guide, 222, "Hold E", "Light campfires and the beacon");
             GuideRow(guide, 251, "R", "Refill with the equipped fuel cup");
             GuideRow(guide, 280, "Right mouse", "Hold a movable prop");
             GuideRow(guide, 309, "Tab  /  Esc", "Craft or pause");

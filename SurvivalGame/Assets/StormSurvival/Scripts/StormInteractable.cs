@@ -16,8 +16,15 @@ namespace StormSurvival
         private int strikes;
         private bool collected;
         private float regrow;
+        private const float RefuelThreshold = 55f;
         public bool Available => !collected;
         public bool IsChoppable => kind == Kind.Wood;
+        public bool CanHold => !IsChoppable && (kind != Kind.Campfire ||
+            fuel < RefuelThreshold || CanLightTorch(StormGame.Instance.Needs));
+
+        private static bool CanLightTorch(SurvivalState state) =>
+            state.HasTorch && !state.TorchLit && state.TorchFuel > 0f;
+
         public string Prompt
         {
             get
@@ -28,10 +35,12 @@ namespace StormSurvival
                     return !s.HasPickaxe ? "Select the pickaxe with 1" : "Left click  /  break down timber  " + strikes + "/3";
                 if (kind == Kind.Campfire)
                 {
-                    if (fuel <= 0f) return stocked ? "Hold E  /  light stocked campfire" : "Hold E  /  build campfire  [3 wood + 2 stone]";
-                    if (s.HasTorch && !s.TorchLit && s.TorchFuel > 0f) return "Hold E  /  light your torch";
-                    if (fuel < 55f) return "Hold E  /  add fuel  [1 wood]";
-                    return "Hold E  /  rest and save checkpoint";
+                    if (fuel <= 0f)
+                        return "Hold E  /  light campfire and save checkpoint" +
+                            (stocked ? "" : "\n3 wood + 2 stone");
+                    if (CanLightTorch(s)) return "Hold E  /  light your torch";
+                    if (fuel < RefuelThreshold) return "Hold E  /  add fuel  [1 wood]";
+                    return "Warm up by the campfire";
                 }
                 if (kind == Kind.Beacon)
                 {
@@ -96,15 +105,13 @@ namespace StormSurvival
                         fuel = 150f; s.FirstFire = true; flame.SetActive(true);
                         game.Audio.Play("fire", transform.position, 0.65f); game.SetCheckpoint(this);
                     }
-                    else if (s.HasTorch && !s.TorchLit && s.TorchFuel > 0f)
+                    else if (CanLightTorch(s))
                     { s.TorchLit = true; game.Player.Inventory.selected = 0; game.Player.Inventory.Refresh(); game.Audio.Play("fire", transform.position, 0.4f); game.Toast("Torch lit. It slows heat loss. Follow the trail north.", 6f); }
-                    else if (fuel < 55f)
+                    else if (fuel < RefuelThreshold)
                     {
                         if (s.SpendWood(1)) { fuel += 90f; game.Toast("Added fuel. Campfire burning for " + Mathf.CeilToInt(fuel) + " seconds."); }
                         else game.Toast("Need 1 wood to add fuel.");
                     }
-                    else
-                    { game.SetCheckpoint(this); }
                     break;
                 case Kind.Beacon:
                     if (!s.BridgeBuilt) { game.Toast("Reach the lookout by opening the river crossing first."); break; }

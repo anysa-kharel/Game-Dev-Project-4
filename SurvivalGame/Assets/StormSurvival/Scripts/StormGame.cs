@@ -43,6 +43,7 @@ namespace StormSurvival
         private StormInteractable checkpointFire;
         private float waterCooldown;
         private int introActionFrame = -1;
+        private const string LightCampfireObjective = "Hold E to light the campfire and save a checkpoint.";
         private static StormRunLayout previousLayout;
         private TrailheadAction trailheadCompleted;
 
@@ -87,13 +88,13 @@ namespace StormSurvival
                     case TrailheadAction.Food: return "Press E at the marked food ration to eat.";
                     case TrailheadAction.Campfire:
                         return Needs.Wood >= 3 && Needs.Stone >= 2
-                            ? "Hold E at the marked campfire ring to build a fire."
-                            : "Gather 3 wood and 2 stone, then hold E at the marked campfire.";
+                            ? LightCampfireObjective
+                            : "Gather 3 wood and 2 stone to light the campfire and save a checkpoint.";
                 }
                 if (!Needs.HasPickaxe) return "Select the pickaxe with 1.";
                 if (!Needs.FirstFire)
                     return Needs.Wood >= 3 && Needs.Stone >= 2
-                        ? "Hold E at the campfire ring to build a fire."
+                        ? LightCampfireObjective
                         : "Gather 3 wood and 2 stone with the pickaxe.";
                 if (!Needs.HasTorch) return "Press Tab to craft a torch: 2 wood + 1 cloth.";
                 if (!Needs.TorchLit) return "Light your torch at a burning campfire. Rewrap it if its fuel is empty.";
@@ -306,7 +307,7 @@ namespace StormSurvival
             checkpoint.y = StormWorld.Height(checkpoint.z) + 0.2f;
             CheckpointName = fire.label;
             Audio.Play("checkpoint", checkpoint, 0.5f);
-            Toast("CHECKPOINT  /  " + CheckpointName + "\nRest by the fire to warm up.", 7f);
+            Toast("CHECKPOINT SAVED  /  " + CheckpointName + "\nRest by the fire to warm up.", 7f);
         }
         public void Retry()
         {

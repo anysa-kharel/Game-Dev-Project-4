@@ -132,6 +132,10 @@ namespace StormSurvival
             PlaceMine(new Vector3(7,0,161), false);
             PlaceMine(new Vector3(-5.4f, Height(242.8f), 242.8f), false);
             PlaceLookoutVein(new Vector3(7.2f, Height(243.8f), 243.8f), true);
+            foreach (var site in new[] { Ground(4.6f, 36f), Ground(-4.8f, 63f), Ground(4.8f, 96.5f),
+                Ground(-4.8f, 164f), Ground(4.8f, 199f), Ground(4.8f, 278f),
+                Ground(4.7f, 345.5f), Ground(-5.4f, 384f), Ground(-6.2f, 424.5f) })
+                PlaceMine(site, false);
             Material gateStone = game.crawlspaceStoneMaterial != null ? game.crawlspaceStoneMaterial : rock;
             LookoutGate = StormLookoutGate.Build(game, this, root, ForestBoundaryX, gateStone);
             StormBackcountryTrail.Build(this, root, shelters.Add);
@@ -537,14 +541,23 @@ namespace StormSurvival
             mine.Health = 150;
             var reward = mine.gameObject.AddComponent<StormMineReward>(); reward.bridgeObstacle = bridgeObstacle; reward.stone = 4; reward.Bind();
             if (addMarker)
-                Shape("Amber mining marker",PrimitiveType.Cube,root,p+new Vector3(0,1.7f,0),new Vector3(.45f,.12f,.12f),Amber,false);
+            {
+                var marker = MarkMine(p);
+                mine.Depleted += _ => marker.SetActive(false);
+            }
             return mine;
         }
 
+        private GameObject MarkMine(Vector3 position) =>
+            Shape("Amber mining marker", PrimitiveType.Cube, root, position + Vector3.up * 1.7f,
+                new Vector3(.45f, .12f, .12f), Amber, false);
+
         private void PlaceLookoutVein(Vector3 position, bool addMarker)
         {
-            var mine = PlaceMine(position, false, addMarker);
-            if (mine != null && !isPreview)
+            var mine = PlaceMine(position, false, false);
+            if (mine == null) return;
+            if (addMarker) MarkMine(position);
+            if (!isPreview)
                 mine.Depleted += _ => StartCoroutine(ReplenishLookoutVein(position));
         }
 
@@ -718,13 +731,13 @@ namespace StormSurvival
             Sun.intensity = StormWeather.ClearSunIntensity;
             Sun.color = new Color(.93f, .96f, 1f);
             Sun.shadows = LightShadows.Soft;
-            Sun.shadowStrength = .76f;
+            Sun.shadowStrength = .70f;
             if (isPreview) return;
 
             RenderSettings.ambientMode = AmbientMode.Trilight;
-            RenderSettings.ambientSkyColor = new Color(.63f, .70f, .68f);
-            RenderSettings.ambientEquatorColor = new Color(.48f, .53f, .46f);
-            RenderSettings.ambientGroundColor = new Color(.34f, .38f, .31f);
+            RenderSettings.ambientSkyColor = new Color(.67f, .74f, .72f);
+            RenderSettings.ambientEquatorColor = new Color(.52f, .57f, .50f);
+            RenderSettings.ambientGroundColor = new Color(.38f, .42f, .35f);
             RenderSettings.fog = true;
             RenderSettings.fogMode = FogMode.ExponentialSquared;
             RenderSettings.fogDensity = .012f;

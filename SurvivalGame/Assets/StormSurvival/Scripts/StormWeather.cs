@@ -4,8 +4,8 @@ namespace StormSurvival
 {
     public sealed class StormWeather : MonoBehaviour
     {
-        internal const float ClearSunIntensity = 1.48f;
-        private const float StormSunIntensity = 1.07f;
+        internal const float ClearSunIntensity = 1.58f;
+        private const float StormSunIntensity = 1.16f;
         private const float WarningDuration = 2.6f;
         private StormGustSchedule gusts;
         private bool ridgeWeatherStarted;
