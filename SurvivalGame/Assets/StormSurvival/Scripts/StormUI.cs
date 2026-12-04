@@ -204,7 +204,7 @@ namespace StormSurvival
                 "Left-click to break timber and mine stone. Use both to build a campfire.",
                 StormIntroIllustrations.Subject.Pickaxe, StormIntroIllustrations.Subject.TimberAndStone);
             BuildIntroCard(guideFrame, 652, 185, "Fuel cup & generator", "2",
-                "Press E at a fuel barrel. At the generator, press R to refill it, then E to start it.",
+                "Press E at the red fuel tank. At the generator, press R to refill it, then E to start it.",
                 StormIntroIllustrations.Subject.Generator, StormIntroIllustrations.Subject.FuelCup);
             BuildIntroCard(guideFrame, 80, 385, "Torch", "3",
                 "Craft a torch with Tab. Hold E at a burning campfire to light it, then carry it to stay warm.",

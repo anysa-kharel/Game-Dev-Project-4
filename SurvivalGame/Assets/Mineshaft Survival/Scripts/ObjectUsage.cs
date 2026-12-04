@@ -236,6 +236,7 @@ public class ObjectUsage : MonoBehaviour
         stats.Health = Mathf.Min(1000, stats.Health + (stats.ExternallyManaged ? 45 : 100));
         food.FoodAmount--;
         food.Save();
+        StormGame.Instance?.RecordTrailheadAction(TrailheadAction.Food);
         Tell("A ration eases hunger and restores a little health.");
     }
 
@@ -246,6 +247,7 @@ public class ObjectUsage : MonoBehaviour
         stats.Thirst = Mathf.Min(1000, stats.Thirst + 250);
         water.WaterAmount--;
         water.Save();
+        StormGame.Instance?.RecordTrailheadAction(TrailheadAction.Water);
         Tell("Thirst restored.");
     }
 

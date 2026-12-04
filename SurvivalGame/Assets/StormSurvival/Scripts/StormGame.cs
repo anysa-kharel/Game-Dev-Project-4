@@ -4,6 +4,10 @@ using UnityEngine.SceneManagement;
 namespace StormSurvival
 {
     public enum StormMode { Title, Playing, Paused, Crafting, Failed, Won, Story, FieldGuide }
+
+    [System.Flags]
+    internal enum TrailheadAction { None = 0, Timber = 1, Stone = 2, Water = 4, Food = 8, Campfire = 16 }
+
     public sealed class StormGame : MonoBehaviour
     {
         public GameObject[] trees, rocks;
@@ -40,6 +44,25 @@ namespace StormSurvival
         private float waterCooldown;
         private int introActionFrame = -1;
         private static StormRunLayout previousLayout;
+        private TrailheadAction trailheadCompleted;
+
+        internal TrailheadAction CurrentTrailheadAction
+        {
+            get
+            {
+                if (Player == null || Player.transform.position.z >= StormWorld.CrouchBarrierZ) return TrailheadAction.None;
+                if ((trailheadCompleted & TrailheadAction.Timber) == 0) return TrailheadAction.Timber;
+                if ((trailheadCompleted & TrailheadAction.Stone) == 0) return TrailheadAction.Stone;
+                if ((trailheadCompleted & TrailheadAction.Water) == 0) return TrailheadAction.Water;
+                if ((trailheadCompleted & TrailheadAction.Food) == 0) return TrailheadAction.Food;
+                return Needs.FirstFire ? TrailheadAction.None : TrailheadAction.Campfire;
+            }
+        }
+
+        internal void RecordTrailheadAction(TrailheadAction action)
+        {
+            if (Running) trailheadCompleted |= action;
+        }
 
         private StormLookoutGate PendingLookoutGate => Needs.BridgeBuilt && Player != null && Player.transform.position.z >= 236f &&
             World.LookoutGate is { IsOpen: false } gate ? gate : null;
@@ -53,6 +76,20 @@ namespace StormSurvival
             {
                 if (PendingLookoutGate is StormLookoutGate gate) return gate.Objective;
                 if (PendingBackcountry is StormBackcountry backcountry) return backcountry.Objective;
+                switch (CurrentTrailheadAction)
+                {
+                    case TrailheadAction.Timber:
+                        return Player.Inventory.selected == 2
+                            ? "Left-click the marked timber to gather wood."
+                            : "Press 1 for the pickaxe, then left-click the marked timber.";
+                    case TrailheadAction.Stone: return "Left-click the marked rock with the pickaxe to gather stone.";
+                    case TrailheadAction.Water: return "Press E at the small pond to drink water.";
+                    case TrailheadAction.Food: return "Press E at the marked food ration to eat.";
+                    case TrailheadAction.Campfire:
+                        return Needs.Wood >= 3 && Needs.Stone >= 2
+                            ? "Hold E at the marked campfire ring to build a fire."
+                            : "Gather 3 wood and 2 stone, then hold E at the marked campfire.";
+                }
                 if (!Needs.HasPickaxe) return "Select the pickaxe with 1.";
                 if (!Needs.FirstFire)
                     return Needs.Wood >= 3 && Needs.Stone >= 2
@@ -65,7 +102,7 @@ namespace StormSurvival
                 if (Player != null && Player.transform.position.z < 236f)
                     return "Reach the lookout. Take cover or cross the exposed shortcut during a lull.";
                 if (RescueGenerator == null || RescueGenerator.CurrentFuel <= 0f)
-                    return Player.FuelCup.HoldingNow > 0 ? "Use R with the fuel cup at the summit generator." : "Take fuel from the summit barrel with 2 then E.";
+                    return Player.FuelCup.HoldingNow > 0 ? "Use R with the fuel cup at the summit generator." : "Press 2 for the fuel cup, then E at the red fuel tank.";
                 if (!RescueGenerator.Toggled) return "Press E at the refilled generator to power the lookout.";
                 if (World.Searchlight != null && !World.Searchlight.Aligned)
                     return "Use E at the spotlight to aim at the clearing marked by three amber lamps.";
@@ -79,6 +116,7 @@ namespace StormSurvival
             {
                 if (PendingLookoutGate is StormLookoutGate gate) return gate.ScalePosition;
                 if (PendingBackcountry is StormBackcountry backcountry) return backcountry.ObjectivePosition;
+                if (World.TryGetTrailheadMarker(CurrentTrailheadAction, out var marker)) return marker;
                 if (!Needs.FirstFire || !Needs.HasTorch) return new Vector3(-5, 0, 24);
                 if (!Needs.TorchLit) return World.NearestFire(Player.transform.position).transform.position;
                 if (!Needs.BridgeBuilt) return new Vector3(2, 0, 125);
@@ -175,6 +213,15 @@ namespace StormSurvival
             }));
         }
 
+        private void LateUpdate()
+        {
+            var arrow = World.TrailheadArrow;
+            if (Running && World.TryGetTrailheadMarker(CurrentTrailheadAction, out var marker))
+                arrow.ShowAt(marker, Player.View);
+            else
+                arrow.Hide();
+        }
+
         private bool TryGetFloodedShore(Vector3 position, out float shore)
         {
             if (position.z > 129f && position.z < 143f && position.y < -.45f)
@@ -229,7 +276,11 @@ namespace StormSurvival
             else SetMode(next);
         }
 
-        public void Begin() { SetMode(StormMode.Playing); Toast("Follow the amber trail markers.", 5f); }
+        public void Begin()
+        {
+            SetMode(StormMode.Playing);
+            Toast("Follow the floating arrow for your first supplies.", 5f);
+        }
         public void SetMode(StormMode mode)
         {
             Mode = mode;

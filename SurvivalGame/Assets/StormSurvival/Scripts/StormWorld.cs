@@ -17,6 +17,7 @@ namespace StormSurvival
         public StormBackcountry Backcountry { get; private set; }
         public StormInteractable RescueBeacon { get; private set; }
         public OilBarrel RescueFuel { get; private set; }
+        internal StormTutorialArrow TrailheadArrow { get; private set; }
         public IReadOnlyList<StormWolf> Wolves => wolves;
         private StormGame game;
         private StormRunLayout runLayout;
@@ -29,6 +30,7 @@ namespace StormSurvival
         private readonly List<Bounds> shelters = new List<Bounds>();
         private readonly List<(Transform Tree, Quaternion BaseRotation)> ridgeTrees = new List<(Transform, Quaternion)>();
         private readonly List<StormInteractable> fires = new List<StormInteractable>();
+        private readonly Dictionary<TrailheadAction, Vector3> trailheadMarkers = new Dictionary<TrailheadAction, Vector3>();
 
         private readonly List<StormWolf> wolves = new List<StormWolf>();
         private readonly List<(NavMeshData Data, NavMeshDataInstance Instance)> wolfNavigation =
@@ -73,7 +75,7 @@ namespace StormSurvival
         internal const int WolfAgentType = 0;
         internal const float WolfAreaHalfWidth = 29f;
         private const float ForestBoundaryX = 40f;
-        private const float CrouchBarrierZ = 57f;
+        internal const float CrouchBarrierZ = 57f;
         private const int ForestEndZ = 459;
         private const float BeaconZ = 446f;
         internal const float WashoutStart = 303f;
@@ -109,15 +111,15 @@ namespace StormSurvival
             roof = MakeMaterial(new Color(0.27f, 0.18f, 0.14f));
             dark = MakeMaterial(new Color(0.13f, 0.15f, 0.11f));
             BuildGround(); BuildForest(); BuildLoggingCamp(); BuildRiver();
-            RingFire(new Vector3(-5, 0, 24), "Trailhead camp");
+            var firstCampfire = RingFire(new Vector3(-5, 0, 24), "Trailhead camp");
             RingFire(new Vector3(-8, 0, 82), "Logging camp");
             RingFire(new Vector3(-5, 0, 153), "Far-bank shelter");
             RingFire(new Vector3(6, Height(238), 238), "Lookout camp");
             Shelter(new Vector3(-5, 0, 24), 8f, 8f);
             Shelter(new Vector3(-5, 0, 153), 9f, 10f);
-            StormRidgeRoute.Build(this, root, shelters.Add, PlaceTrailSupplies);
+            StormRidgeRoute.Build(this, root, shelters.Add, (food, water) => PlaceTrailSupplies(food, water));
             Shelter(new Vector3(6, Height(238), 238), 8f, 7f);
-            PlaceTrailSupplies(new Vector3(-2,0,19));
+            var firstSupplies = PlaceTrailSupplies(new Vector3(-2, 0, 19), new Vector3(0, 0, 19));
             PlaceTrailSupplies(runLayout.StashFoodSite, runLayout.StashWaterSite);
             Marker(runLayout.StashMarkerSite);
             PlaceTrailSupplies(new Vector3(5,0,153));
@@ -125,7 +127,7 @@ namespace StormSurvival
             PlaceTrailSupplies(Ground(3.9f, 83.8f), Ground(3.9f, 88.6f));
             PlaceTrailSupplies(Ground(4.5f, 210.8f), Ground(5.65f, 211.55f));
             PlaceTrailSupplies(Ground(-3.9f, 369.8f), Ground(-5.3f, 369.8f));
-            PlaceMine(new Vector3(-4,0,16), false);
+            var firstRock = PlaceMine(new Vector3(-4, 0, 16), false);
             PlaceMine(new Vector3(2,0,124), true);
             PlaceMine(new Vector3(7,0,161), false);
             PlaceMine(new Vector3(-5.4f, Height(242.8f), 242.8f), false);
@@ -139,7 +141,8 @@ namespace StormSurvival
             BuildLookout();
             AddTrailLog("Early jump lesson / fallen branch", new Vector3(0f, .27f, 47f), 2.9f, .65f);
             BuildCrouchBarrier();
-            foreach (var p in new[] { new Vector3(4,0,17), new Vector3(-7,0,34), new Vector3(5,0,51), new Vector3(-6,0,67),
+            var firstTimber = WoodPile(new Vector3(4, 0, 17));
+            foreach (var p in new[] { new Vector3(-7,0,34), new Vector3(5,0,51), new Vector3(-6,0,67),
                 new Vector3(7,0,92),new Vector3(-5,0,110),new Vector3(5,0,120),new Vector3(6,0,149),
                 new Vector3(-6,0,169),new Vector3(5,0,190),new Vector3(-6,0,219),new Vector3(-6,0,245),new Vector3(5,0,254) }) WoodPile(p);
 
@@ -147,9 +150,36 @@ namespace StormSurvival
                 if ((z < 125 || z > 145) && Mathf.Abs(z - StormLookoutGate.GateZ) >= 2f)
                     Marker(new Vector3(3f, Height(z), z));
             PlaceSpareFuel();
-            if (!isPreview) BuildWolves();
+            if (!isPreview)
+            {
+                AddTrailheadMarker(TrailheadAction.Timber, firstTimber.model);
+                AddTrailheadMarker(TrailheadAction.Stone, firstRock != null ? firstRock.gameObject : null);
+                AddTrailheadMarker(TrailheadAction.Water, firstSupplies.Pond);
+                AddTrailheadMarker(TrailheadAction.Food, firstSupplies.Food);
+                AddTrailheadMarker(TrailheadAction.Campfire, firstCampfire.gameObject);
+                TrailheadArrow = StormTutorialArrow.Build(this, root);
+                BuildWolves();
+            }
             LightScene();
         }
+
+        private void AddTrailheadMarker(TrailheadAction action, GameObject target)
+        {
+            if (target == null) return;
+            var bounds = new Bounds(target.transform.position, Vector3.zero);
+            var renderers = target.GetComponentsInChildren<MeshRenderer>();
+            if (renderers.Length > 0)
+            {
+                bounds = renderers[0].bounds;
+                foreach (var renderer in renderers) bounds.Encapsulate(renderer.bounds);
+            }
+            var center = bounds.center;
+            center.y = Mathf.Max(bounds.max.y, Height(center.z) + .82f);
+            trailheadMarkers[action] = center;
+        }
+
+        internal bool TryGetTrailheadMarker(TrailheadAction action, out Vector3 position) =>
+            trailheadMarkers.TryGetValue(action, out position);
 
         private void BuildWolves()
         {
@@ -467,7 +497,7 @@ namespace StormSurvival
             PlaceTrailSupplies(p, p + Vector3.right * 2f);
         }
 
-        private void PlaceTrailSupplies(Vector3 foodPosition, Vector3 waterPosition)
+        private (GameObject Food, GameObject Pond) PlaceTrailSupplies(Vector3 foodPosition, Vector3 waterPosition)
         {
             var food = PlaceTemplate(game.foodTemplate, foodPosition, .42f, Quaternion.identity);
             if (food != null && food.TryGetComponent<Eatable>(out var ration))
@@ -477,7 +507,7 @@ namespace StormSurvival
             }
 
             var pond = PlaceTemplate(game.waterTemplate, waterPosition, .12f, Quaternion.identity);
-            if (pond == null) return;
+            if (pond == null) return (food, null);
 
             pond.name = "Trail water pond";
             if (pond.TryGetComponent<WaterDrinkable>(out var source))
@@ -495,6 +525,7 @@ namespace StormSurvival
                 collider.center = bounds.center;
                 collider.size = bounds.size;
             }
+            return (food, pond);
         }
 
         private static Vector3 Ground(float x, float z) => new Vector3(x, Height(z), z);
@@ -630,20 +661,22 @@ namespace StormSurvival
             }
 
         }
-        private void WoodPile(Vector3 p)
+        private StormInteractable WoodPile(Vector3 p)
         {
             p.y=Height(p.z);var pile=Group("Renewable firewood",p);var visual=new GameObject("Branches");visual.transform.SetParent(pile,false);
             for(int i=0;i<3;i++){var log=Shape("Branch",PrimitiveType.Cylinder,visual.transform,new Vector3((i-1)*.4f,.22f,.1f*i),new Vector3(.30f,1.2f,.30f),Wood);log.transform.localRotation=Quaternion.Euler(85,i*18,0);}
             Shape("Amber resource wrap",PrimitiveType.Cube,visual.transform,new Vector3(0,.45f,0),new Vector3(1.4f,.1f,.18f),Amber,false);
             var item=pile.gameObject.AddComponent<StormInteractable>();item.kind=StormInteractable.Kind.Wood;item.label="Firewood";item.model=visual;item.quantity=4;
+            return item;
         }
-        private void RingFire(Vector3 p,string label, bool stocked = false)
+        private StormInteractable RingFire(Vector3 p,string label, bool stocked = false)
         {
             var ring=Group(label,p);
             for(int i=0;i<10;i++){float a=i*Mathf.PI*2/10;Shape("Fire ring stone",PrimitiveType.Sphere,ring,new Vector3(Mathf.Cos(a)*.8f,.15f,Mathf.Sin(a)*.8f),new Vector3(.4f,.3f,.38f),rock);}
             Shape("Fire interaction stone",PrimitiveType.Cylinder,ring,new Vector3(0,.16f,0),new Vector3(1.3f,.16f,1.3f),dark);
             var item=ring.gameObject.AddComponent<StormInteractable>();item.kind=StormInteractable.Kind.Campfire;item.label=label;item.stocked=stocked;
             item.flame=Fire(ring,new Vector3(0,.3f,0),1f);item.flame.SetActive(false);fires.Add(item);
+            return item;
         }
         private void Shelter(Vector3 p,float width,float depth)
         {
@@ -682,15 +715,16 @@ namespace StormSurvival
             sunlight.transform.rotation = Quaternion.Euler(44, -35, 0);
             Sun = sunlight.AddComponent<Light>();
             Sun.type = LightType.Directional;
-            Sun.intensity = 1.1f;
+            Sun.intensity = StormWeather.ClearSunIntensity;
             Sun.color = new Color(.93f, .96f, 1f);
             Sun.shadows = LightShadows.Soft;
+            Sun.shadowStrength = .76f;
             if (isPreview) return;
 
             RenderSettings.ambientMode = AmbientMode.Trilight;
-            RenderSettings.ambientSkyColor = new Color(.50f, .58f, .58f);
-            RenderSettings.ambientEquatorColor = new Color(.34f, .40f, .34f);
-            RenderSettings.ambientGroundColor = new Color(.2f, .23f, .17f);
+            RenderSettings.ambientSkyColor = new Color(.63f, .70f, .68f);
+            RenderSettings.ambientEquatorColor = new Color(.48f, .53f, .46f);
+            RenderSettings.ambientGroundColor = new Color(.34f, .38f, .31f);
             RenderSettings.fog = true;
             RenderSettings.fogMode = FogMode.ExponentialSquared;
             RenderSettings.fogDensity = .012f;

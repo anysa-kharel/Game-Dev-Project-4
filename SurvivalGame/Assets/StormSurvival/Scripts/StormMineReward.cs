@@ -18,6 +18,7 @@ namespace StormSurvival
             var game = StormGame.Instance;
             if (game == null) return;
             game.Needs.Stone += stone;
+            game.RecordTrailheadAction(TrailheadAction.Stone);
             game.Audio.Play("collect", transform.position, 0.5f);
             game.Toast("+" + stone + " stone / " + game.Needs.Stone + " carried");
             if (bridgeObstacle) game.World.DropBridge();

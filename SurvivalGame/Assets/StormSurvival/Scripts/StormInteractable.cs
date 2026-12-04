@@ -76,6 +76,7 @@ namespace StormSurvival
             collected = true;
             regrow = 65f;
             game.AddWood(quantity);
+            game.RecordTrailheadAction(TrailheadAction.Timber);
         }
         public void Use()
         {

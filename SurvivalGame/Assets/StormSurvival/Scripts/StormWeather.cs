@@ -4,6 +4,8 @@ namespace StormSurvival
 {
     public sealed class StormWeather : MonoBehaviour
     {
+        internal const float ClearSunIntensity = 1.48f;
+        private const float StormSunIntensity = 1.07f;
         private const float WarningDuration = 2.6f;
         private StormGustSchedule gusts;
         private bool ridgeWeatherStarted;
@@ -55,7 +57,7 @@ namespace StormSurvival
                 lightning = .20f; game.Audio.Play("thunder",game.Player.transform.position,.45f);
             }
             lightning = Mathf.Max(0f,lightning-Time.deltaTime);
-            game.World.Sun.intensity = lightning > 0f ? 2.8f : Mathf.Lerp(1.15f,.7f,Intensity);
+            game.World.Sun.intensity = lightning > 0f ? 2.8f : Mathf.Lerp(ClearSunIntensity, StormSunIntensity, Intensity);
         }
     }
 }
