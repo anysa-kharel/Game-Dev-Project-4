@@ -106,7 +106,7 @@ namespace StormSurvival
                     return Player.FuelCup.HoldingNow > 0 ? "Use R with the fuel cup at the summit generator." : "Press 2 for the fuel cup, then E at the red fuel tank.";
                 if (!RescueGenerator.Toggled) return "Press E at the refilled generator to power the lookout.";
                 if (World.Searchlight != null && !World.Searchlight.Aligned)
-                    return "Use E at the spotlight to aim at the clearing marked by three amber lamps.";
+                    return "Press E at the spotlight to aim at the clearing with three white panels.";
                 return "Light the rescue beacon with 6 wood and a burning torch.";
             }
         }

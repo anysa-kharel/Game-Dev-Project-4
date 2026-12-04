@@ -61,7 +61,7 @@ namespace StormSurvival
             route.game = game;
             var casing = world.MakeMaterial(new Color(.22f, .27f, .25f));
             var grip = world.MakeMaterial(new Color(.68f, .32f, .13f));
-            var online = world.MakeMaterial(new Color(.37f, .81f, .56f), true);
+            var online = world.MakeMaterial(new Color(.37f, .69f, .48f));
 
             route.handle = BuildHandle(world, root, casing, grip);
             route.winch = route.BuildWinch(world, root, casing, grip, online);
@@ -184,7 +184,8 @@ namespace StormSurvival
             var stem = world.Shape("Steel handle stem", PrimitiveType.Cylinder, item, Vector3.zero, new Vector3(.10f, .39f, .10f), world.Metal, false);
             stem.transform.localRotation = Quaternion.Euler(0f, 0f, 90f);
             world.Shape("Orange handle grip", PrimitiveType.Cube, item, new Vector3(.29f, .01f, 0f), new Vector3(.45f, .15f, .18f), grip, false);
-            world.Shape("Handle reflector", PrimitiveType.Cube, item, new Vector3(.29f, .01f, -.096f), new Vector3(.19f, .047f, .04f), world.Amber, false);
+            world.Shape("Painted handle stripe", PrimitiveType.Cube, item, new Vector3(.29f, .01f, -.096f),
+                new Vector3(.19f, .047f, .04f), world.TrailPaint, false);
             var hit = item.gameObject.AddComponent<BoxCollider>();
             hit.size = new Vector3(1.08f, .27f, .66f);
             return item.gameObject.AddComponent<StormTrailTask>();
@@ -196,13 +197,13 @@ namespace StormSurvival
             world.Shape("Winch pedestal", PrimitiveType.Cube, stand, new Vector3(0f, .44f, 0f), new Vector3(.91f, .97f, .76f), casing);
             var drum = world.Shape("Winch drum", PrimitiveType.Cylinder, stand, new Vector3(0f, 1.10f, 0f), new Vector3(.65f, .34f, .65f), world.Metal);
             drum.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
-            var lamp = StatusLamp(world, stand, new Vector3(-.29f, 1.08f, -.40f));
+            var indicator = StatusIndicator(world, stand, new Vector3(-.29f, 1.08f, -.40f));
             winchCrank = Group("Crank", stand, new Vector3(0f, 1.10f, -.38f));
             world.Shape("Crank arm", PrimitiveType.Cube, winchCrank, new Vector3(.20f, 0f, -.05f), new Vector3(.52f, .07f, .09f), world.Metal, false);
             world.Shape("Crank grip", PrimitiveType.Cube, winchCrank, new Vector3(.40f, 0f, -.12f), new Vector3(.15f, .14f, .24f), grip, false);
             winchCrank.gameObject.SetActive(false);
             var task = stand.gameObject.AddComponent<StormTrailTask>();
-            task.Initialize(this, TaskKind.ServiceWinch, lamp, online);
+            task.Initialize(this, TaskKind.ServiceWinch, indicator, online);
             return task;
         }
 
@@ -214,19 +215,21 @@ namespace StormSurvival
             world.Shape("Weatherproof switch box", PrimitiveType.Cube, stand, new Vector3(0f, 1.15f, 0f), new Vector3(.95f, .65f, .48f), casing);
             world.Shape("Switch box brow", PrimitiveType.Cube, stand, new Vector3(0f, 1.50f, -.04f), new Vector3(1.07f, .11f, .63f), world.Metal, false);
             world.Shape("Orange breaker lever", PrimitiveType.Cube, stand, new Vector3(-.18f, 1.10f, -.27f), new Vector3(.19f, .22f, .10f), grip, false);
-            var lamp = StatusLamp(world, stand, new Vector3(.23f, 1.20f, -.25f));
+            var indicator = StatusIndicator(world, stand, new Vector3(.23f, 1.20f, -.25f));
             if (kind == TaskKind.RescueRelay)
             {
                 world.Shape("Relay antenna", PrimitiveType.Cylinder, stand, new Vector3(0f, 1.85f, .09f), new Vector3(.08f, .36f, .08f), world.Metal, false);
-                world.Shape("Relay antenna cap", PrimitiveType.Sphere, stand, new Vector3(0f, 2.25f, .09f), new Vector3(.16f, .16f, .16f), world.Amber, false);
+                world.Shape("Relay antenna cap", PrimitiveType.Sphere, stand, new Vector3(0f, 2.25f, .09f),
+                    new Vector3(.16f, .16f, .16f), world.Metal, false);
             }
             var task = stand.gameObject.AddComponent<StormTrailTask>();
-            task.Initialize(this, kind, lamp, online);
+            task.Initialize(this, kind, indicator, online);
             return task;
         }
 
-        private static Renderer StatusLamp(StormWorld world, Transform stand, Vector3 position) =>
-            world.Shape("Amber status lamp", PrimitiveType.Cube, stand, position, new Vector3(.16f, .11f, .07f), world.Amber, false).GetComponent<Renderer>();
+        private static Renderer StatusIndicator(StormWorld world, Transform stand, Vector3 position) =>
+            world.Shape("Equipment status indicator", PrimitiveType.Cube, stand, position,
+                new Vector3(.16f, .11f, .07f), world.Metal, false).GetComponent<Renderer>();
 
         private void BuildBridge(StormWorld world, Transform root, Material casing, bool isPreview)
         {

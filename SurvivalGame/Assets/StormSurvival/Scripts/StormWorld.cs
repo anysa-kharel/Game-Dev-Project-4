@@ -10,7 +10,8 @@ namespace StormSurvival
     {
         public Material Wood { get; private set; }
         public Material Metal { get; private set; }
-        public Material Amber { get; private set; }
+        internal Material TrailBoard { get; private set; }
+        internal Material TrailPaint { get; private set; }
         public Light Sun { get; private set; }
         public StormSearchlight Searchlight { get; private set; }
         public StormLookoutGate LookoutGate { get; private set; }
@@ -24,7 +25,7 @@ namespace StormSurvival
         private Transform root, fallingTrunk;
         private GameObject bridge;
         private bool isPreview;
-        private Material soil, grass, rock, plaster, roof, dark;
+        private Material soil, grass, rock, plaster, roof, dark, harvestAmber;
         private readonly List<Material> ownedMaterials = new List<Material>();
         private readonly List<Mesh> ownedMeshes = new List<Mesh>();
         private readonly List<Bounds> shelters = new List<Bounds>();
@@ -102,7 +103,9 @@ namespace StormSurvival
             Wood = MakeMaterial(new Color(0.35f, 0.23f, 0.13f));
             if (game.woodTexture != null) Wood.SetTexture("_BaseMap", game.woodTexture);
             Metal = MakeMaterial(new Color(0.38f, 0.43f, 0.43f));
-            Amber = MakeMaterial(new Color(1f, 0.68f, 0.25f), true);
+            harvestAmber = MakeMaterial(new Color(1f, .68f, .25f), true);
+            TrailBoard = MakeMaterial(new Color(.19f, .32f, .40f));
+            TrailPaint = MakeMaterial(new Color(.80f, .84f, .87f));
             grass = MakeMaterial(new Color(0.30f, 0.37f, 0.25f));
             if (game.groundTexture != null) grass.SetTexture("_BaseMap", game.groundTexture);
             soil = MakeMaterial(new Color(0.35f, 0.28f, 0.18f));
@@ -121,7 +124,7 @@ namespace StormSurvival
             Shelter(new Vector3(6, Height(238), 238), 8f, 7f);
             var firstSupplies = PlaceTrailSupplies(new Vector3(-2, 0, 19), new Vector3(0, 0, 19));
             PlaceTrailSupplies(runLayout.StashFoodSite, runLayout.StashWaterSite);
-            Marker(runLayout.StashMarkerSite);
+            PlaceTrailSign(root, runLayout.StashMarkerSite, 1.05f);
             PlaceTrailSupplies(new Vector3(5,0,153));
             PlaceTrailSupplies(new Vector3(5,Height(239),239));
             PlaceTrailSupplies(Ground(3.9f, 83.8f), Ground(3.9f, 88.6f));
@@ -131,7 +134,7 @@ namespace StormSurvival
             PlaceMine(new Vector3(2,0,124), true);
             PlaceMine(new Vector3(7,0,161), false);
             PlaceMine(new Vector3(-5.4f, Height(242.8f), 242.8f), false);
-            PlaceLookoutVein(new Vector3(7.2f, Height(243.8f), 243.8f), true);
+            PlaceLookoutVein(Ground(7.2f, 243.8f));
             foreach (var site in new[] { Ground(4.6f, 36f), Ground(-4.8f, 63f), Ground(4.8f, 96.5f),
                 Ground(-4.8f, 164f), Ground(4.8f, 199f), Ground(4.8f, 278f),
                 Ground(4.7f, 345.5f), Ground(-5.4f, 384f), Ground(-6.2f, 424.5f) })
@@ -152,7 +155,7 @@ namespace StormSurvival
 
             for (int z = 10; z < 250; z += 14)
                 if ((z < 125 || z > 145) && Mathf.Abs(z - StormLookoutGate.GateZ) >= 2f)
-                    Marker(new Vector3(3f, Height(z), z));
+                    PlaceTrailSign(root, Ground(3f, z), 1.05f);
             PlaceSpareFuel();
             if (!isPreview)
             {
@@ -323,8 +326,8 @@ namespace StormSurvival
                     float z = entrance * 1.32f;
                     Shape("Crawlspace post", PrimitiveType.Cube, barrier, new Vector3(x, .67f, z),
                         new Vector3(.4f, 1.44f, .28f), Wood);
-                    Shape("Amber crawlspace marker", PrimitiveType.Cube, barrier,
-                        new Vector3(x, .87f, z + entrance * .151f), new Vector3(.26f, .09f, .035f), Amber, false);
+                    Shape("Painted crawlspace stripe", PrimitiveType.Cube, barrier,
+                        new Vector3(x, .87f, z + entrance * .151f), new Vector3(.26f, .09f, .035f), TrailPaint, false);
                 }
             }
         }
@@ -466,7 +469,7 @@ namespace StormSurvival
             if (fuel != null) { var supply = fuel.GetComponentInChildren<OilBarrel>(); supply.fuel = 8; supply.MaxFuel = 8; }
             var crate = Shape("Cloth supply box",PrimitiveType.Cube,root,new Vector3(-7,.5f,89),new Vector3(1.2f,1,.8f),Wood);
             var cache = crate.AddComponent<StormInteractable>(); cache.kind = StormInteractable.Kind.Cache; cache.label = "Logging supplies";
-            Marker(new Vector3(-7,0,88));
+            PlaceTrailSign(root, Ground(-7f, 88f), 1.05f);
         }
 
         private void PlaceSpareFuel()
@@ -477,7 +480,7 @@ namespace StormSurvival
             barrel.name = "Spare fuel barrel";
             fuel.fuel = 2f;
             fuel.MaxFuel = 2f;
-            Marker(runLayout.SpareFuelMarkerSite);
+            PlaceTrailSign(root, runLayout.SpareFuelMarkerSite, 1.05f);
         }
 
         private GameObject PlaceTemplate(GameObject prefab, Vector3 position, float height, Quaternion rotation)
@@ -533,31 +536,27 @@ namespace StormSurvival
         }
 
         private static Vector3 Ground(float x, float z) => new Vector3(x, Height(z), z);
-        private Mineable PlaceMine(Vector3 p, bool bridgeObstacle, bool addMarker = true)
+        private Mineable PlaceMine(Vector3 p, bool bridgeObstacle)
         {
             var obj = PlaceTemplate(game.miningRockTemplate,p,bridgeObstacle?1.5f:1.1f,Quaternion.identity);
             if (obj == null) return null;
             var mine = obj.GetComponentInChildren<Mineable>(); if (mine == null) mine = obj.AddComponent<Mineable>();
             mine.Health = 150;
             var reward = mine.gameObject.AddComponent<StormMineReward>(); reward.bridgeObstacle = bridgeObstacle; reward.stone = 4; reward.Bind();
-            if (addMarker)
+            var marker = Shape("Amber mining marker", PrimitiveType.Cube, root, p + Vector3.up * 1.7f,
+                new Vector3(.45f, .12f, .12f), harvestAmber, false);
+            mine.Depleted += _ =>
             {
-                var marker = MarkMine(p);
-                mine.Depleted += _ => marker.SetActive(false);
-            }
+                marker.SetActive(false);
+                Destroy(marker);
+            };
             return mine;
         }
 
-        private GameObject MarkMine(Vector3 position) =>
-            Shape("Amber mining marker", PrimitiveType.Cube, root, position + Vector3.up * 1.7f,
-                new Vector3(.45f, .12f, .12f), Amber, false);
-
-        private void PlaceLookoutVein(Vector3 position, bool addMarker)
+        private void PlaceLookoutVein(Vector3 position)
         {
-            var mine = PlaceMine(position, false, false);
-            if (mine == null) return;
-            if (addMarker) MarkMine(position);
-            if (!isPreview)
+            var mine = PlaceMine(position, false);
+            if (mine != null && !isPreview)
                 mine.Depleted += _ => StartCoroutine(ReplenishLookoutVein(position));
         }
 
@@ -570,7 +569,7 @@ namespace StormSurvival
                 if (game.Needs.Stone < LookoutGate.StonesRemaining &&
                     (game.Player.transform.position - position).sqrMagnitude > 2.2f * 2.2f)
                 {
-                    PlaceLookoutVein(position, false);
+                    PlaceLookoutVein(position);
                     yield break;
                 }
                 yield return checkAgain;
@@ -589,7 +588,6 @@ namespace StormSurvival
             fallingTrunk=Group("Windfall above the river",new Vector3(-2,0,125));
             var trunk=Shape("Windfall",PrimitiveType.Cylinder,fallingTrunk,new Vector3(0,1.2f,0),new Vector3(.9f,2.5f,.9f),Wood,false);
             trunk.transform.localRotation=Quaternion.Euler(32,0,0);
-            Shape("Amber cutting band",PrimitiveType.Cylinder,fallingTrunk,new Vector3(0,1.1f,-.1f),new Vector3(.96f,.13f,.96f),Amber,false);
 
         }
         public void DropBridge(){StartCoroutine(FallBridge());}
@@ -670,7 +668,7 @@ namespace StormSurvival
                 RescueFuel = barrel.GetComponentInChildren<OilBarrel>();
                 RescueFuel.fuel = 4;
                 RescueFuel.MaxFuel = 4;
-                Marker(new Vector3(5.4f, Height(fuelZ), fuelZ));
+                PlaceTrailSign(root, Ground(5.4f, fuelZ), 1.05f);
             }
 
         }
@@ -678,7 +676,7 @@ namespace StormSurvival
         {
             p.y=Height(p.z);var pile=Group("Renewable firewood",p);var visual=new GameObject("Branches");visual.transform.SetParent(pile,false);
             for(int i=0;i<3;i++){var log=Shape("Branch",PrimitiveType.Cylinder,visual.transform,new Vector3((i-1)*.4f,.22f,.1f*i),new Vector3(.30f,1.2f,.30f),Wood);log.transform.localRotation=Quaternion.Euler(85,i*18,0);}
-            Shape("Amber resource wrap",PrimitiveType.Cube,visual.transform,new Vector3(0,.45f,0),new Vector3(1.4f,.1f,.18f),Amber,false);
+            Shape("Amber resource wrap",PrimitiveType.Cube,visual.transform,new Vector3(0,.45f,0),new Vector3(1.4f,.1f,.18f),harvestAmber,false);
             var item=pile.gameObject.AddComponent<StormInteractable>();item.kind=StormInteractable.Kind.Wood;item.label="Firewood";item.model=visual;item.quantity=4;
             return item;
         }
@@ -698,8 +696,20 @@ namespace StormSurvival
             for(int x=-1;x<=1;x+=2)for(int z=-1;z<=1;z+=2)Shape("Shelter post",PrimitiveType.Cylinder,frame,new Vector3(x*(width/2-.2f),1.6f,z*(depth/2-.2f)),new Vector3(.18f,1.6f,.18f),Wood);
             shelters.Add(new Bounds(p+Vector3.up*1.2f,new Vector3(width-.3f,2.4f,depth-.3f)));
         }
-        private void Marker(Vector3 p)
-        {Shape("Trail stake",PrimitiveType.Cylinder,root,p+Vector3.up*.5f,new Vector3(.14f,.5f,.14f),Wood);Shape("Amber route marker",PrimitiveType.Cube,root,p+Vector3.up*1.05f,new Vector3(.3f,.13f,.1f),Amber,false);}
+        internal void PlaceTrailSign(Transform parent, Vector3 foot, float height, Material paint = null)
+        {
+            Shape("Timber trail post", PrimitiveType.Cube, parent, foot + Vector3.up * (height * .5f),
+                new Vector3(.13f, height, .13f), Wood, false);
+
+            Vector3 center = foot + Vector3.up * (height - .07f);
+            Shape("Painted trail sign", PrimitiveType.Cube, parent, center, new Vector3(.36f, .28f, .16f), TrailBoard, false);
+            for (int face = -1; face <= 1; face += 2)
+            {
+                var blaze = Shape("Painted trail blaze", PrimitiveType.Cube, parent, center + Vector3.forward * (face * .085f),
+                    new Vector3(.114f, .114f, .012f), paint != null ? paint : TrailPaint, false);
+                blaze.transform.localRotation = Quaternion.Euler(0f, 0f, 45f);
+            }
+        }
         public GameObject Fire(Transform parent,Vector3 p,float scale)
         {
             var obj=new GameObject("Flame and warm light");obj.transform.SetParent(parent,false);obj.transform.localPosition=p;

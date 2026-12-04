@@ -119,28 +119,36 @@ namespace StormSurvival
                 new Vector3(46f, 23f, 36f), ridgeStone, false);
             world.Shape("North ridge silhouette", PrimitiveType.Sphere, lookout, new Vector3(-5f, 4f, 57f),
                 new Vector3(39f, 22f, 41f), ridgeStone, false);
-            world.Shape("East ridge silhouette", PrimitiveType.Sphere, lookout, new Vector3(26f, 4f, 54f),
-                new Vector3(42f, 24f, 36f), ridgeStone, false);
+            world.Shape("East ridge silhouette", PrimitiveType.Sphere, lookout, new Vector3(26f, 10.5f, 54f),
+                new Vector3(42f, 37.5f, 36f), ridgeStone, false);
 
             var clearing = new GameObject("Rescue clearing").transform;
             clearing.SetParent(lookout, false);
-            clearing.localPosition = new Vector3(24f, 15.5f, 53f);
+            clearing.localPosition = new Vector3(24f, 28.2f, 53f);
             world.Shape("Landing ground", PrimitiveType.Cylinder, clearing, new Vector3(0f, -.18f, 0f),
                 new Vector3(12f, .36f, 12f), landingGround, false);
 
-            // A triangle of amber lamps distinguishes the clearing at a distance.
+            // Three painted targets stay visible against the dark ridge without glowing.
+            const float panelZ = -3f;
+            var panelRotation = Quaternion.Euler(0f, 25f, 0f);
             for (int i = -1; i <= 1; i++)
             {
-                float height = i == 0 ? 3.2f : 1.65f;
-                float x = i * 3.15f;
-                world.Shape("Signal mast", PrimitiveType.Cube, clearing, new Vector3(x, height * .5f, 0f),
+                float height = i == 0 ? 5.3f : 3.45f;
+                float x = i * 3.6f;
+                world.Shape("Signal mast", PrimitiveType.Cube, clearing, new Vector3(x, height * .5f, panelZ),
                     new Vector3(.22f, height, .22f), world.Metal, false);
-                world.Shape("Amber signal lamp", PrimitiveType.Sphere, clearing, new Vector3(x, height, 0f),
-                    new Vector3(1.35f, 1.35f, .92f), world.Amber, false);
+                var center = new Vector3(x, height, panelZ);
+                var board = world.Shape("Rescue target frame", PrimitiveType.Cube, clearing, center,
+                    new Vector3(2.78f, 2.24f, .20f), world.TrailBoard, false);
+                board.transform.localRotation = panelRotation;
+                var face = world.Shape("White rescue target panel", PrimitiveType.Cube, clearing,
+                    center + panelRotation * (Vector3.back * .11f),
+                    new Vector3(2.50f, 1.96f, .03f), world.TrailPaint, false);
+                face.transform.localRotation = panelRotation;
             }
 
             var replyMaterial = world.MakeMaterial(new Color(.86f, .98f, 1f), true);
-            replyLamp = world.Shape("Answering rescue flash", PrimitiveType.Sphere, clearing, new Vector3(0f, 4.45f, 0f),
+            replyLamp = world.Shape("Answering rescue flash", PrimitiveType.Sphere, clearing, new Vector3(0f, 6.9f, panelZ),
                 new Vector3(2.25f, 2.25f, 1.35f), replyMaterial, false);
             var replyLight = replyLamp.AddComponent<Light>();
             replyLight.type = LightType.Point;
@@ -153,7 +161,7 @@ namespace StormSurvival
             {
                 lookout.TransformPoint(new Vector3(-30f, 15.5f, 43f)),
                 lookout.TransformPoint(new Vector3(-4f, 16.7f, 56f)),
-                clearing.TransformPoint(new Vector3(0f, 2.5f, 0f))
+                clearing.TransformPoint(new Vector3(0f, 4.3f, panelZ))
             };
         }
 

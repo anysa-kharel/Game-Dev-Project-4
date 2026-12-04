@@ -134,8 +134,8 @@ namespace StormSurvival
                     new Vector3(.46f, 7.35f, .86f), world.Wood);
                 world.Shape("Iron gate track", PrimitiveType.Cube, entrance, new Vector3(side * 2.37f, 3.35f, -.09f),
                     new Vector3(.14f, 7.45f, .55f), iron, false);
-                world.Shape("Reflective gate marker", PrimitiveType.Cube, entrance, new Vector3(side * 2.6f, 1.34f, -.75f),
-                    new Vector3(.18f, .25f, .06f), world.Amber, false);
+                world.Shape("Painted gate stripe", PrimitiveType.Cube, entrance, new Vector3(side * 2.6f, 1.34f, -.75f),
+                    new Vector3(.18f, .25f, .06f), world.TrailPaint, false);
             }
             world.Shape("Gate winch crossbeam", PrimitiveType.Cube, entrance, new Vector3(0f, 7.21f, -.15f),
                 new Vector3(5.85f, .46f, .68f), world.Wood);
@@ -187,8 +187,8 @@ namespace StormSurvival
                 world.Shape("Scale pan end", PrimitiveType.Cube, tray, new Vector3(sign * .52f, .10f, 0f),
                     new Vector3(.06f, .13f, .87f), edge);
             }
-            world.Shape("Amber loading marker", PrimitiveType.Cube, tray, new Vector3(0f, .10f, -.48f),
-                new Vector3(.48f, .055f, .035f), world.Amber, false);
+            world.Shape("Painted stone tray stripe", PrimitiveType.Cube, tray, new Vector3(0f, .10f, -.48f),
+                new Vector3(.48f, .055f, .035f), world.TrailPaint, false);
             for (int index = 0; index < RequiredStones; index++)
             {
                 float x = (index % 3 - 1) * .32f;

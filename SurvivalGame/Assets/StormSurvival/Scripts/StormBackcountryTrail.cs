@@ -61,7 +61,7 @@ namespace StormSurvival
             puddle.SetFloat("_Smoothness", .79f);
             var slate = world.MakeMaterial(new Color(.25f, .31f, .29f));
             var canopy = world.MakeMaterial(new Color(.24f, .31f, .27f));
-            var teal = world.MakeMaterial(new Color(.23f, .82f, .73f), true);
+            var teal = world.MakeMaterial(new Color(.38f, .63f, .56f));
             var random = new System.Random(27341);
 
             foreach (var (points, width, isSpur) in Routes)
@@ -69,7 +69,7 @@ namespace StormSurvival
                 var path = Group(isSpur ? "Ranger track" : "Muddy summit trail", route, Vector3.zero);
                 for (int index = 0; index < points.Length - 1; index++)
                     LayTrack(world, path, points[index], points[index + 1], width, isSpur ? spur : mud, puddle, random);
-                MarkTrail(world, path, points, width, isSpur ? teal : world.Amber);
+                MarkTrail(world, path, points, width, isSpur ? teal : world.TrailPaint);
             }
 
             DirectionPost(world, route, Ground(new Vector2(-2.8f, 274f)), -1, teal);
@@ -119,33 +119,26 @@ namespace StormSurvival
                 while (next < distance)
                 {
                     Vector2 pose = points[index] + segment * (next / distance) + right * (width * .5f + .42f);
-                    // The bridge winch and ranger equipment each have their own bright markings.
+                    // Signs at the crossing itself are placed with the washout scenery.
                     if (pose.y < 298.5f || pose.y > 325f)
-                        Reflector(world, parent, Ground(pose), marker, .92f);
+                        world.PlaceTrailSign(parent, Ground(pose), .92f, marker);
                     next += 12.5f;
                 }
                 next -= distance;
             }
         }
 
-        private static void Reflector(StormWorld world, Transform parent, Vector3 foot, Material marker, float height)
-        {
-            world.Shape("Trail reflector stake", PrimitiveType.Cube, parent, foot + Vector3.up * (height * .5f),
-                new Vector3(.12f, height, .12f), world.Wood, false);
-            world.Shape("Reflective route strip", PrimitiveType.Cube, parent, foot + Vector3.up * (height - .10f),
-                new Vector3(.22f, .12f, .15f), marker, false);
-        }
-
         private static void DirectionPost(StormWorld world, Transform parent, Vector3 foot, int side, Material marker)
         {
-            Reflector(world, parent, foot, marker, 1.45f);
+            world.Shape("Timber trail post", PrimitiveType.Cube, parent, foot + Vector3.up * .725f,
+                new Vector3(.13f, 1.45f, .13f), world.Wood, false);
             Vector3 face = foot + new Vector3(side * .09f, 1.2f, -.09f);
             world.Shape("Timber junction sign", PrimitiveType.Cube, parent, face + Vector3.forward * .045f,
                 new Vector3(.86f, .38f, .10f), world.Wood, false);
-            Flat(world, parent, "Reflective trail arrow", face + Vector3.left * (side * .10f), Quaternion.identity,
+            Flat(world, parent, "Painted trail arrow", face + Vector3.left * (side * .10f), Quaternion.identity,
                 new Vector3(.47f, .052f, .035f), marker);
             for (int arm = -1; arm <= 1; arm += 2)
-                Flat(world, parent, "Reflective trail arrowhead", face + new Vector3(side * .20f, arm * .055f, 0f),
+                Flat(world, parent, "Painted trail arrowhead", face + new Vector3(side * .20f, arm * .055f, 0f),
                     Quaternion.Euler(0f, 0f, -side * arm * 42f), new Vector3(.19f, .052f, .035f), marker);
         }
 
@@ -181,7 +174,7 @@ namespace StormSurvival
             }
             Flat(world, shed, "Worn stone shed floor", new Vector3(0f, .057f, 0f), Quaternion.identity,
                 new Vector3(5.96f, .05f, 4.86f), slate);
-            Reflector(world, shed, new Vector3(-2.56f, 0f, -2.63f), marker, 1.45f);
+            world.PlaceTrailSign(shed, new Vector3(-2.56f, 0f, -2.63f), 1.45f, marker);
             registerShelter(new Bounds(center + Vector3.up * 1.25f, new Vector3(5.38f, 2.6f, 4.3f)));
         }
 
@@ -197,7 +190,7 @@ namespace StormSurvival
                 var foot = Ground(center + new Vector2(side * 2.16f, 1.86f)) - site.position;
                 world.Shape("Weathered utility marker", PrimitiveType.Cylinder, site, foot + Vector3.up * .47f,
                     new Vector3(.22f, .48f, .22f), world.Wood);
-                world.Shape("Utility marker cap", PrimitiveType.Cube, site, foot + Vector3.up * .86f,
+                world.Shape("Painted utility marker", PrimitiveType.Cube, site, foot + Vector3.up * .86f,
                     new Vector3(.25f, .13f, .25f), marker, false);
             }
         }
@@ -219,15 +212,15 @@ namespace StormSurvival
             var awning = world.Shape("Relay shelter roof", PrimitiveType.Cube, shelter, Vector3.up * 2.83f,
                 new Vector3(5.45f, .18f, 5.68f), roof);
             awning.transform.localRotation = angle;
-            Reflector(world, shelter, new Vector3(-1.94f, -2.44f * slope, -2.44f), marker, 1.25f);
+            world.PlaceTrailSign(shelter, new Vector3(-1.94f, -2.44f * slope, -2.44f), 1.25f, marker);
             registerShelter(new Bounds(shelter.position + Vector3.up * 1.29f, new Vector3(4.49f, 2.7f, 4.57f)));
         }
 
         private static void BuildWashoutScene(StormWorld world, Transform parent, Material slate)
         {
             var scenery = Group("Eroded washout banks", parent, Vector3.zero);
-            Reflector(world, scenery, Ground(new Vector2(2.48f, 301.3f)), world.Amber, 1.42f);
-            Reflector(world, scenery, Ground(new Vector2(2.48f, 322.3f)), world.Amber, 1.42f);
+            world.PlaceTrailSign(scenery, Ground(new Vector2(2.48f, 301.3f)), 1.42f);
+            world.PlaceTrailSign(scenery, Ground(new Vector2(2.48f, 322.3f)), 1.42f);
             var random = new System.Random(82742);
             for (int side = -1; side <= 1; side += 2)
             for (int index = 0; index < 6; index++)

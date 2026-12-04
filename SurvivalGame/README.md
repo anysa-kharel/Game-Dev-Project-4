@@ -14,7 +14,7 @@ The supplied project had old built-in rendering settings alongside newer URP ass
 
 Read the background story, then choose **Continue** to see the illustrated field guide. Continue again to reach **Begin Survival**.
 
-Gather wood and mine stone. Prepare a campfire and torch, clear the river crossing, and choose a route over the ridge. Start the lookout generator and aim the spotlight at the clearing marked by three amber lamps. Once the clearing signals back, light the beacon with **6 wood, a burning torch, and generator power**.
+Gather wood and mine stone. Prepare a campfire and torch, clear the river crossing, and choose a route over the ridge. Start the lookout generator and aim the spotlight at the clearing marked by three white panels. Once the clearing signals back, light the beacon with **6 wood, a burning torch, and generator power**.
 
 | Control | Action |
 |---|---|
@@ -35,7 +35,7 @@ Gather wood and mine stone. Prepare a campfire and torch, clear the river crossi
 
 - Campfire: **3 wood + 2 stone**. Hold **E** to light the fire and save an in-session checkpoint. The fire burns for 150 seconds. Add 1 wood for 90 more seconds when fuel is low. A burning fire warms you quickly and can restore health if you are warm, fed, and hydrated.
 - Torch: **2 wood + 1 cloth**. You start with one cloth. Craft with Tab, then hold E at a burning fire to light it. Rewrapping costs 1 wood. A held burning torch slows heat loss; stowing it conserves fuel.
-- Timber takes three pickaxe swings and gives four wood; it renews after 65 seconds. Amber-marked rocks give four stone. Mining the marked river rubble releases the bridge.
+- Glowing amber marks timber and mineable rocks. Timber takes three pickaxe swings, gives four wood, and renews after 65 seconds. Marked rocks give four stone. Mining the marked river rubble releases the bridge. Painted signs mark the trail.
 - Eat rations and drink from small ponds with **E**. Each pond has three drinks. Extra supplies sit by the logging camp, on the exposed ridge, and in the relay woods. Use the fuel cup to take oil from barrels and refill the generator.
 - Sprinting spends stamina and uses food and water faster. Rain drains warmth. Warmth, hunger, or thirst below 20% begins to drain health, and the HUD identifies the cause. Shelter helps you warm up. Falling into a river costs health and warmth and returns you to shore.
 - The ridge splits into an exposed shortcut and a longer covered path with a food and water stop. Each adventure has different gust timing and strength. Rising wind and swaying trees warn of gusts, and crouching reduces their sideways push.

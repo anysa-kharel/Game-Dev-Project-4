@@ -19,7 +19,7 @@ namespace StormSurvival
             renderer.sharedMaterials = new[]
             {
                 world.MakeMaterial(new Color(.045f, .033f, .019f)),
-                world.MakeMaterial(new Color(1f, .77f, .23f), true)
+                world.MakeMaterial(new Color(.35f, .70f, 1f), true)
             };
             renderer.shadowCastingMode = ShadowCastingMode.Off;
             renderer.receiveShadows = false;

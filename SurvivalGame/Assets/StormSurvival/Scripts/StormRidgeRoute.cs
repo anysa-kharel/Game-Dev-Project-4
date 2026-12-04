@@ -38,10 +38,10 @@ namespace StormSurvival
             var roofMaterial = world.MakeMaterial(new Color(.17f, .25f, .23f));
             var boardMaterial = world.MakeMaterial(new Color(.10f, .14f, .13f));
             var pathMaterial = world.MakeMaterial(new Color(.24f, .19f, .12f));
-            var coverMarker = world.MakeMaterial(new Color(.24f, .86f, .76f), true);
+            var coverMarker = world.MakeMaterial(new Color(.40f, .72f, .63f));
 
             Wayfinder(world, fork, Ground(new Vector2(-2.55f, 180.9f)), Vector2.left, boardMaterial, coverMarker);
-            Wayfinder(world, fork, Ground(new Vector2(2.35f, 181.3f)), Vector2.up, boardMaterial, world.Amber);
+            Wayfinder(world, fork, Ground(new Vector2(2.35f, 181.3f)), Vector2.up, boardMaterial, world.TrailPaint);
 
             for (int index = 0; index < CoveredTrail.Length - 1; index++)
             {
@@ -59,7 +59,7 @@ namespace StormSurvival
 
             // Leave the center clear so players can pass the supplies without detouring.
             placeSupplies(Ground(new Vector2(-11.6f, 194f)), Ground(new Vector2(-11.6f, 196.2f)));
-            Wayfinder(world, fork, Ground(new Vector2(-2.55f, 237.7f)), Vector2.up, boardMaterial, world.Amber);
+            Wayfinder(world, fork, Ground(new Vector2(-2.55f, 237.7f)), Vector2.up, boardMaterial, world.TrailPaint);
         }
 
         private static void Track(StormWorld world, Transform parent, Vector3 start, Vector3 end,
@@ -110,7 +110,7 @@ namespace StormSurvival
                         new Vector3(.18f, 3.05f, .18f), world.Wood);
 
                     if (index != 0) continue;
-                    world.Shape("Covered route reflector", PrimitiveType.Cube, parent, foot + Vector3.up * 1.8f,
+                    world.Shape("Painted shelter post band", PrimitiveType.Cube, parent, foot + Vector3.up * 1.8f,
                         new Vector3(.24f, .18f, .24f), marker, false);
                 }
             }
