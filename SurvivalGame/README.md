@@ -59,5 +59,3 @@ See `Verification/VALIDATION.md` for the original project validation and `Docume
 ## Build and submit
 
 In Unity Build Profiles, select the required Windows x86-64 target and build to a separate folder. Install the matching Mac and Linux modules and build those as well for the assignment. Do not place builds inside `Assets`.
-
-The assignment also requires actual playtesting revisions, GitHub history, a High Concept and Game Script, Box releases, and instructor repository access. Draft design notes and a playtest/revision form are included. Record real feedback and measured completion times before treating the demo as submission-ready.
